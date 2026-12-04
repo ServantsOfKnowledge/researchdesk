@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.138.0 (2026-12-04): A tidier home page and About me form
+
+- **The home page's links in one place.** *Browse collections*, *Browse the archives* and *Write to the library* were three loose lines between
+  the search and the results; they are now one row of buttons under the search box.
+- **The About me prompt is a proper card.** The one-line "Tell us a little about you ×" note is a card at the top of the home page, with a
+  clear **Tell us about you** button and **Not now**.
+- **The About me form is laid out as a form.** Each part is a card, the questions sit above full-width fields (country and website side by
+  side), the contributors link is a hint under its checkbox, and **Save** stays in view at the foot.
+
 ## 0.137.0 (2026-12-04): Easy reading
 
 - **A third way to read.** Beside the Book reader and Page & text, a new **Easy reading** tab shows one page of the book's text at a time,

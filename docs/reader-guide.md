@@ -90,6 +90,13 @@ Not everything in the library is a book:
 Reading apps on a phone or an e-ink reader can browse and download from the library too: the
 address `/opds` (add it as a catalogue in KOReader, Thorium or similar).
 
+### The home page's links and the About me prompt
+
+Under the search box, **Browse collections**, **Browse the archives** and **Write to the library** (each shown only when the library has them) are
+buttons in one row. A logged-in reader who has not filled in *About me* sees a card at the top of the home page, **Tell us a little about you**,
+with **Tell us about you** and **Not now**; *Not now* hides it on that device. The About me page itself keeps each part in its own card, with
+the questions above full-width fields and **Save** always in reach at the foot.
+
 ### Easy reading
 
 **Easy reading** (the third tab, for logged-in members, on books that have text) is for reading rather than studying: one page of the book's
