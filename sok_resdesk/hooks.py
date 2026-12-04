@@ -26,6 +26,9 @@ add_to_apps_screen = [
 # permanent ARKs resolve on the portal itself: /ark:/<naan>/<name>[/n<leaf>] (identifiers.py)
 page_renderer = ["sok_resdesk.identifiers.ArkPage"]
 
+# the test run's own database connection (testsetup.py)
+before_tests = ["sok_resdesk.testsetup.before_tests"]
+
 website_route_rules = [
 	{"from_route": "/library/item/<item_id>", "to_route": "library/item"},
 	{"from_route": "/library/collection/<collection>", "to_route": "library/collection"},

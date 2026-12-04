@@ -186,6 +186,8 @@ pip install pytest requests && pytest      # test_core.py, test_push.py, test_do
 bench --site resdesk.localhost set-config allow_tests true
 bench --site resdesk.localhost run-tests --app sok_resdesk
 #   Docker: docker compose exec backend bench --site resdesk.localhost run-tests --app sok_resdesk
+#   The run sets innodb_snapshot_isolation=OFF on its own connection (testsetup.py): MariaDB 11.6+ otherwise
+#   refuses a test's write with error 1020 whenever a worker changed that row a moment before.
 
 # lint and formatting
 ruff check sok_resdesk scripts
