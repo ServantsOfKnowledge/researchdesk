@@ -85,9 +85,18 @@ def get_context(context):
 		record.get("visibility"), item=item_id
 	)
 	context.restricted = restricted
+	# "Read": the page text, big and calm, one page at a time. Full level only (a restricted book is read in
+	# Page & text, where its page images are), and only when the book has text
+	context.easy_reader = bool(context.text_reader and not restricted and record.get("has_page_text"))
 	context.members_note = context.page_reader and context.can_read and not context.text_reader
 	# a book that can only be read (not downloaded) has no book reader: archive.org's and the PDF allow downloads
-	context.start_view = "text" if context.text_reader and (wanted == "text" or restricted) else "book"
+	context.start_view = (
+		"easy"
+		if context.easy_reader and wanted == "easy"
+		else "text"
+		if context.text_reader and (wanted == "text" or restricted)
+		else "book"
+	)
 	# Reader: the Internet Archive's BookReader when the book is there, the PDF from our own files,
 	# or for a repository's book its record and PDF there (other sites' PDFs often refuse a frame)
 	context.reader = (

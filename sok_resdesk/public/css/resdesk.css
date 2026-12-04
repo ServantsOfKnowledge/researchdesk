@@ -147,6 +147,29 @@
 .rd-view { border: 0; background: none; color: inherit; padding: 6px 12px; cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; font: inherit; }
 .rd-view.is-active { border-bottom-color: var(--rd-accent); font-weight: 600; }
 .rd-view-pane.is-hidden { display: none; }
+.rd-easy { --easy-bg: #fff; --easy-ink: #1f272e; --easy-soft: #f1f4f6; --easy-line: #d5dce2; --easy-size: 1.2rem; background: var(--easy-bg); color: var(--easy-ink); border: 1px solid var(--easy-line); border-radius: 8px; padding: 12px 16px 16px; }
+.rd-easy[data-theme="sepia"] { --easy-bg: #f4ecd8; --easy-ink: #433422; --easy-soft: #eadfc4; --easy-line: #d8c9a3; }
+.rd-easy[data-theme="dark"] { --easy-bg: #16191c; --easy-ink: #d9dee2; --easy-soft: #23282d; --easy-line: #3a4148; }
+.rd-easy:fullscreen { overflow: auto; padding: 24px 16px; }
+.rd-easy__bar, .rd-easy__row, .rd-easy__foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.rd-easy__spacer { flex: 1; }
+.rd-easy__where { font-size: .9rem; opacity: .8; }
+.rd-easy .rd-btn { background: var(--easy-soft); color: var(--easy-ink); border-color: var(--easy-line); }
+.rd-easy .rd-btn[aria-pressed="true"] { outline: 2px solid var(--rd-accent, #2f6f5e); }
+.rd-easy .rd-btn--plain { background: none; text-decoration: underline; border: 0; }
+.rd-easy__panel { margin: 10px auto; max-width: 40rem; padding: 10px 14px; background: var(--easy-soft); border-radius: 8px; display: grid; gap: 8px; }
+.rd-easy__panel[hidden] { display: none; }
+.rd-easy__row b { min-width: 5.5em; }
+.rd-easy__link { background: none; border: 0; padding: 4px 0; color: inherit; text-align: left; font: inherit; text-decoration: underline; cursor: pointer; }
+.rd-easy__page { margin: 18px auto; max-width: 38em; font-size: var(--easy-size); line-height: 1.65; font-family: Georgia, "Noto Serif", "Noto Serif Kannada", "Noto Serif Devanagari", serif; min-height: 40vh; outline-offset: 6px; }
+.rd-easy[data-font="sans"] .rd-easy__page { font-family: system-ui, "Noto Sans", "Noto Sans Kannada", "Noto Sans Devanagari", sans-serif; }
+.rd-easy[data-width="narrow"] .rd-easy__page { max-width: 30em; }
+.rd-easy[data-width="wide"] .rd-easy__page { max-width: 50em; }
+.rd-easy[data-leading="loose"] .rd-easy__page { line-height: 1.95; }
+.rd-easy__page p { margin: 0 0 1em; text-align: start; hyphens: auto; }
+.rd-easy__foot { max-width: 38em; margin: 0 auto; }
+.rd-easy__foot input[type="range"] { flex: 1; min-width: 8em; }
+.rd-easy__note { max-width: 38em; margin: 12px auto 0; font-size: .85rem; }
 .rd-pages__bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 8px; }
 .rd-pages__where input { width: 5em; padding: 4px 6px; border: 1px solid var(--rd-border); border-radius: 6px; background: var(--rd-bg); color: inherit; }
 .rd-pages__label { color: var(--rd-muted, #666); font-size: .9rem; }

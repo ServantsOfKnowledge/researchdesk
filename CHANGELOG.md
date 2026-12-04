@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.137.0 (2026-12-04): Easy reading
+
+- **A third way to read.** Beside the Book reader and Page & text, a new **Easy reading** tab shows one page of the book's text at a time,
+  big and calm: Previous and Next, the arrow keys, a swipe or a slider to turn pages; size, serif or sans letters, Light, Sepia or Dark
+  colours, line spacing and column width, kept on the device; the published Contents to jump by; Full screen that also keeps the screen
+  awake. Paragraphs are rebuilt from the scan's line breaks.
+- **Continue reading.** A book's page offers **Continue reading (page N)** when the reader has been there before, from Easy reading or
+  Page & text. The place is kept in the browser, per device.
+- Books set to Read only or Research only keep Page & text as their only reader, so they have no Easy reading tab.
+
 ## 0.136.0 (2026-11-26): The Servants of Knowledge note shows on the About page by default
 
 - **On by default.** The About page's note about Servants of Knowledge (what the organisation does today) now shows unless a library unticks

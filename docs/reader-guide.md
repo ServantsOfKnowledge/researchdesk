@@ -55,8 +55,9 @@ filters, limited to that collection.
 
 Click a title to open its page. You'll find:
 
-- two ways to read: the **Book reader**, to turn pages, zoom and read online, and **Page & text**,
-  which shows one page's image next to its text (see below);
+- three ways to read: the **Book reader**, to turn pages, zoom and read online; **Page & text**,
+  which shows one page's image next to its text; and **Easy reading**, just the text, big and calm
+  (see below);
 - **Search inside this book**: type a word and press **Find** to list every page where it
   appears (click one to jump there);
 - **Download PDF**, when the library can share the file;
@@ -88,6 +89,23 @@ Not everything in the library is a book:
 
 Reading apps on a phone or an e-ink reader can browse and download from the library too: the
 address `/opds` (add it as a catalogue in KOReader, Thorium or similar).
+
+### Easy reading
+
+**Easy reading** (the third tab, for logged-in members, on books that have text) is for reading rather than studying: one page of the book's
+text at a time, set in large type on a plain page, with no image beside it.
+
+- **Turn pages** with the **Previous** and **Next** buttons, the ← and → keys, a swipe on a phone or tablet, or the slider.
+- **Text and colours** sets the size (A− and A+), serif or sans letters, **Light**, **Sepia** or **Dark** colours, line spacing and the width
+  of the column. Your choices are kept on that device for every book.
+- **Contents** (when librarians have published the book's table of contents) jumps to a chapter.
+- **Full screen** hides everything but the page, and keeps the screen awake while you read (where the browser allows).
+- **Continue reading** appears at the top of the book's page when you have been here before, and opens the page you left.
+  The place is kept in your browser, so it follows you on the same device, not to another one.
+- **See the page image** opens the same page in Page & text.
+
+The text is read from the scan by software, so it can have mistakes, and paragraphs are worked out from the line breaks. Books a library has set to *Read only* or
+*Research only* are read in Page & text, where the page image is, and do not have this tab.
 
 ### Page & text
 

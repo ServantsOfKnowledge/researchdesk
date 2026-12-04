@@ -31,6 +31,7 @@ SCRIPTS = (
 	"annotate.js",
 	"basket.js",
 	"ime.js",
+	"easyreader.js",
 	"item.js",
 	"library.js",
 	"login.js",

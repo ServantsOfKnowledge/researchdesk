@@ -42,6 +42,7 @@
 			<div class="rd-actions">
 				{% if can_read %}
 				<a class="rd-btn rd-btn--primary" href="#rd-reader">{{ _("Read") }}</a>
+				{% if easy_reader %}<a class="rd-btn" href="#rd-reader" id="rd-continue" hidden></a>{% endif %}
 				{% elif not viewer.logged_in %}
 				<a class="rd-btn rd-btn--primary" href="{{ login_url }}">{{ _("Log in to read") }}</a>
 				{% endif %}
@@ -147,11 +148,59 @@
 			<div class="rd-views" role="tablist" aria-label="{{ _('Reader') }}">
 				<button type="button" role="tab" class="rd-view{% if start_view == 'book' %} is-active{% endif %}" data-view="book" aria-selected="{{ 'true' if start_view == 'book' else 'false' }}">{{ _("Book reader") }}</button>
 				<button type="button" role="tab" class="rd-view{% if start_view == 'text' %} is-active{% endif %}" data-view="text" aria-selected="{{ 'true' if start_view == 'text' else 'false' }}">{{ _("Page & text") }}</button>
+				{% if easy_reader %}<button type="button" role="tab" class="rd-view{% if start_view == 'easy' %} is-active{% endif %}" data-view="easy" aria-selected="{{ 'true' if start_view == 'easy' else 'false' }}">{{ _("Easy reading") }}</button>{% endif %}
 			</div>
 			{% endif %}
 			{% if restricted %}
 			<p class="rd-access-note"><span class="rd-badge rd-badge--members">{{ _("Read only") if use_level == "Read only" else _("Research only") }}</span>
 				{{ _("This book can be read here, page by page, but not downloaded.") if use_level == "Read only" else _("This book can be read here, page by page. Its text can be searched, but not copied or downloaded.") }}</p>
+			{% endif %}
+			{% if easy_reader %}
+			<div class="rd-view-pane rd-easy{% if start_view != 'easy' %} is-hidden{% endif %}" data-pane="easy" id="rd-easy" data-start="{{ start_leaf }}">
+				<div class="rd-easy__bar">
+					{% if contents %}<button class="rd-btn" type="button" data-easy="contents" aria-expanded="false" aria-controls="rd-easy-contents">{{ _("Contents") }}</button>{% endif %}
+					<button class="rd-btn" type="button" data-easy="settings" aria-expanded="false" aria-controls="rd-easy-settings">{{ _("Text and colours") }}</button>
+					<span class="rd-easy__spacer"></span>
+					<span class="rd-easy__where" id="rd-easy-where" role="status"></span>
+					<button class="rd-btn" type="button" data-easy="full">{{ _("Full screen") }}</button>
+				</div>
+				<div class="rd-easy__panel" id="rd-easy-settings" hidden>
+					<div class="rd-easy__row"><b>{{ _("Size") }}</b>
+						<button class="rd-btn" type="button" data-pref="size" data-value="-0.1" aria-label="{{ _('Smaller text') }}">A−</button>
+						<button class="rd-btn" type="button" data-pref="size" data-value="0.1" aria-label="{{ _('Larger text') }}">A+</button></div>
+					<div class="rd-easy__row"><b>{{ _("Letters") }}</b>
+						<button class="rd-btn" type="button" data-pref="font" data-value="serif" aria-pressed="false">{{ _("Serif") }}</button>
+						<button class="rd-btn" type="button" data-pref="font" data-value="sans" aria-pressed="false">{{ _("Sans") }}</button></div>
+					<div class="rd-easy__row"><b>{{ _("Colours") }}</b>
+						<button class="rd-btn" type="button" data-pref="theme" data-value="light" aria-pressed="false">{{ _("Light") }}</button>
+						<button class="rd-btn" type="button" data-pref="theme" data-value="sepia" aria-pressed="false">{{ _("Sepia") }}</button>
+						<button class="rd-btn" type="button" data-pref="theme" data-value="dark" aria-pressed="false">{{ _("Dark") }}</button></div>
+					<div class="rd-easy__row"><b>{{ _("Lines") }}</b>
+						<button class="rd-btn" type="button" data-pref="leading" data-value="normal" aria-pressed="false">{{ _("Normal") }}</button>
+						<button class="rd-btn" type="button" data-pref="leading" data-value="loose" aria-pressed="false">{{ _("Airy") }}</button></div>
+					<div class="rd-easy__row"><b>{{ _("Width") }}</b>
+						<button class="rd-btn" type="button" data-pref="width" data-value="narrow" aria-pressed="false">{{ _("Narrow") }}</button>
+						<button class="rd-btn" type="button" data-pref="width" data-value="normal" aria-pressed="false">{{ _("Normal") }}</button>
+						<button class="rd-btn" type="button" data-pref="width" data-value="wide" aria-pressed="false">{{ _("Wide") }}</button></div>
+				</div>
+				{% if contents %}
+				<nav class="rd-easy__panel" id="rd-easy-contents" hidden aria-label="{{ _('Contents') }}">
+					<ol class="rd-contents__list"{% if lang_tag(item.language) %} lang="{{ lang_tag(item.language) }}"{% endif %}>
+						{% for c in contents %}
+						<li class="rd-contents__item rd-contents__item--{{ c.level }}">{% if c.leaf is not none %}<button type="button" class="rd-easy__link" data-easy-leaf="{{ c.leaf }}">{{ c.title }}</button>{% else %}{{ c.title }}{% endif %}</li>
+						{% endfor %}
+					</ol>
+				</nav>
+				{% endif %}
+				<article class="rd-easy__page" id="rd-easy-page" tabindex="0" aria-label="{{ _('Page text') }}"{% if lang_tag(item.language) %} lang="{{ lang_tag(item.language) }}"{% endif %}><p class="rd-muted">{{ _("Loading…") }}</p></article>
+				<div class="rd-easy__foot">
+					<button class="rd-btn" type="button" id="rd-easy-prev" data-easy-step="-1">← {{ _("Previous") }}</button>
+					<input type="range" id="rd-easy-range" min="1" max="1" value="1" aria-label="{{ _('Page') }}">
+					<button class="rd-btn" type="button" id="rd-easy-next" data-easy-step="1">{{ _("Next") }} →</button>
+				</div>
+				<p class="rd-muted rd-easy__note">{{ _("This is the book's text, read from the scan, so it can have mistakes.") }}
+					<button class="rd-btn rd-btn--plain" type="button" data-easy="image">{{ _("See the page image") }}</button></p>
+			</div>
 			{% endif %}
 			<div class="rd-view-pane{% if start_view != 'book' or restricted %} is-hidden{% endif %}" data-pane="book">
 				{% if reader == "ia" %}
@@ -325,6 +374,7 @@
 <script src="{{ asset('js/basket.js') }}"></script>
 <script src="{{ asset('js/item.js') }}"></script>
 <script src="{{ asset('js/reader.js') }}"></script>
+<script src="{{ asset('js/easyreader.js') }}"></script>
 <script src="{{ asset('js/zoom.js') }}"></script>
 <script src="{{ asset('js/media.js') }}"></script>
 <script src="{{ asset('js/readaloud.js') }}"></script>

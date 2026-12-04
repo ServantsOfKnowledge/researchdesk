@@ -26,6 +26,7 @@
 		document.querySelectorAll(".rd-view-pane").forEach((p) => p.classList.toggle("is-hidden", p.dataset.pane !== view));
 		if (view === "text") go(state.leaf, state.q, push);
 		else remember(null);
+		document.dispatchEvent(new CustomEvent("rd-view", { detail: { view } })); // easyreader.js
 	}
 
 	// the address bar always says where the reader is, so it can be bookmarked or shared
@@ -147,7 +148,7 @@
 		document.querySelectorAll(".rd-view").forEach((b) =>
 			b.addEventListener("click", () => {
 				setView(b.dataset.view);
-				window.rdTrack && rdTrack("Reader opened", { reader: b.dataset.view === "text" ? "Page & text" : "Book reader" });
+				window.rdTrack && rdTrack("Reader opened", { reader: { text: "Page & text", easy: "Read" }[b.dataset.view] || "Book reader" });
 			})
 		);
 		pane.addEventListener("click", (e) => {
@@ -171,6 +172,6 @@
 
 	// search inside the book (item.js) opens its hits here while this reader is showing
 	// the Cite window (item.js) cites the page showing here
-	window.RDPages = { active, go: (leaf, q) => go(leaf, q, true), state: () => ({ ...state }), esc, citation };
+	window.RDPages = { active, setView, go: (leaf, q) => go(leaf, q, true), state: () => ({ ...state }), esc, citation };
 	document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", init) : init();
 })();
