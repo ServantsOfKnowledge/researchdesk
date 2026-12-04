@@ -543,13 +543,15 @@ html[data-rd-colours="sepia"] body, html[data-rd-colours="sepia"] .navbar, html[
 .rd-form fieldset[disabled] { opacity: .6; }
 /* About me: each part a card, labels above full-width fields, Save always in reach */
 .rd-form--cards { max-width: 46rem; }
-.rd-form--cards fieldset { border: 1px solid var(--rd-border); border-radius: 10px; padding: 14px 18px 6px; margin: 0 0 18px; background: var(--rd-bg); }
+.rd-form--cards fieldset, .rd-form__card { border: 1px solid var(--rd-border); border-radius: 10px; padding: 14px 18px 6px; margin: 0 0 18px; background: var(--rd-bg); }
 .rd-form--cards legend { font-weight: 700; font-size: 1.05rem; padding: 0 8px; }
 .rd-form--cards p { margin: 0 0 14px; }
 .rd-form--cards label:not(.rd-choice) { display: block; font-weight: 600; font-size: .92rem; }
 .rd-form--cards input:not([type="radio"]):not([type="checkbox"]), .rd-form--cards select, .rd-form--cards textarea { display: block; width: 100%; box-sizing: border-box; margin-top: 6px; padding: 9px 11px; border: 1px solid var(--rd-border); border-radius: 8px; background: var(--rd-bg); color: inherit; font: inherit; font-weight: 400; }
 .rd-form--cards input:focus, .rd-form--cards select:focus, .rd-form--cards textarea:focus { outline: 2px solid var(--rd-accent); outline-offset: 1px; }
 .rd-form--cards .rd-muted { font-size: .85rem; }
+.rd-form__opt { font-weight: 400; color: var(--rd-muted); }
+.rd-form__actions { display: flex; align-items: center; gap: 12px; margin: 4px 0 8px; }
 .rd-form__pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; margin: 0 0 14px; }
 @media (max-width: 640px) { .rd-form__pair { grid-template-columns: 1fr; } }
 .rd-form__save { position: sticky; bottom: 0; display: flex; align-items: center; gap: 12px; padding: 12px 0; background: var(--rd-bg); border-top: 1px solid var(--rd-border); }

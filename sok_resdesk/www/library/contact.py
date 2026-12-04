@@ -17,7 +17,7 @@ def get_context(context):
 
 	context.update({"no_cache": 1, "full_width": 1, "show_sidebar": 0})
 	context.portal_title = tr(s.portal_title) or "SOK Research Desk"
-	context.title = f"{frappe._('Contact us')} · {context.portal_title}"
+	context.title = f"{frappe._('Write to the library')} · {context.portal_title}"
 	context.intro = tr(s.get("contact_intro") or "")
 	days = s.get("contact_keep_days")
 	context.keep_days = contact.KEEP_DAYS if days in (None, "") else cint(days)

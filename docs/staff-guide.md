@@ -534,7 +534,7 @@ and whether the library may name them as a contributor. It is all optional.
 
 ## Messages from visitors
 
-The portal has a **Contact us** page (`/library/contact`, linked from the home page: *Write to the
+The portal has a **Contact us** page (headed *Write to the library* on the page) (`/library/contact`, linked from the home page: *Write to the
 library*) where anyone, signed in or not, can send the library a message: a question, a correction, a
 book they would like us to have, an offer to help. The name and email are optional; the message is not.
 
