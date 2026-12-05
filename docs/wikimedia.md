@@ -48,10 +48,17 @@ they are on the wiki now and shows you, page by page, what would change, before 
 
 Only your own work is ever sent, under your own account. Never sent: a page already validated
 there; a page proofread there that you changed (what is on the wiki is not overwritten from here:
-correct it there); a page whose wikitext has templates, links or notes that plain text would lose;
+correct it there); a page whose wikitext has templates, links or notes into which your corrections cannot be fitted safely (see below);
 a page that does not exist on the wiki, unless you asked to add the book's text (above). Each edit names the
 revision you reviewed, so a page someone changed meanwhile is refused by the wiki itself and
 reported, not overwritten. At most 25 pages go at a time, one by one.
+
+**Pages with formatting.** A page with templates, notes or other formatting is not flattened to plain
+text. Your corrections are fitted into its wikitext, and only when every changed line is a line of
+the page's text that appears exactly once there: the templates, notes and layout stay as they were,
+and the result must read exactly as your corrected text or the page is left alone, with the reason
+shown. Adding, removing or splitting lines on such a page, or a correction that spans a template, is
+not fitted in: correct that page on Wikisource.
 
 **The licence.** Wikisource's text is CC BY-SA 4.0. Sending needs the library's *Ground truth
 licence* (Settings) to be CC0, CC-BY or CC-BY-SA, so what goes back is text the library is free to

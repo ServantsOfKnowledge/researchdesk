@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.152.0 (2026-12-05): Corrections fitted into formatted Wikisource pages
+
+- **Pages with templates and notes can be corrected from here.** Send to Wikisource used to skip any page whose wikitext had formatting that
+  plain text would lose. Now your corrections are fitted into the page's wikitext, keeping its templates, notes and layout, when each changed
+  line is found exactly once in it; the result must read exactly as your corrected text, or the page is skipped with a reason. Adding or
+  removing lines on such a page is still left to Wikisource.
+
 ## 0.151.0 (2026-12-05): Keeping a Wikisource in step
 
 - **Read only what changed.** An Ingest Profile for Wikisource can tick **Read Only Books Changed Since the Last Run**: a later run asks

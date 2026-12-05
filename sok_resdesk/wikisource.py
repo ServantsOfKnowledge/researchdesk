@@ -438,9 +438,13 @@ def _plan_pages(row, client, me: str, fill: bool = False) -> list[dict]:
 				entry.update({"kind": "validated", "to_level": 4, "diff": []})
 		elif not i_proofread:
 			entry["skip"] = _("Validated here, but proofread by someone else: that person sends it first.")
-		elif not unchanged and not ws.markup_safe(body):
+		elif (
+			not unchanged
+			and not ws.markup_safe(body)
+			and ws.merge_corrections(body, wiki["text"], v.text) is None
+		):
 			entry["skip"] = _(
-				"The page has markup (templates, links, notes) that plain text would lose: correct it on Wikisource."
+				"The page has markup (templates, links, notes) that your corrections could not be fitted into safely: correct it on Wikisource."
 			)
 		else:
 			entry.update(
@@ -448,6 +452,7 @@ def _plan_pages(row, client, me: str, fill: bool = False) -> list[dict]:
 					"kind": "proofread",
 					"to_level": 3,
 					"diff": ws.diff_lines(wiki["text"], v.text) if not unchanged else [],
+					"markup_kept": bool(not unchanged and not ws.markup_safe(body)),
 				}
 			)
 	return out
@@ -524,8 +529,16 @@ def send_pages(item: str, pages, fill=0) -> list[dict]:
 		else:
 			page = ws.revisions(client, [entry["page"]])[entry["page"]]
 			head, body, foot = ws.split_page(page["content"])
-			# unchanged text keeps the page's own markup; a corrected one (checked as plain) replaces it
-			text = body if ws.same_text(mine, ws.plain(body)) else mine
+			# unchanged text keeps the page's own markup; corrections are fitted into it, or replace plain text
+			if ws.same_text(mine, ws.plain(body)):
+				text = body
+			elif ws.markup_safe(body):
+				text = mine
+			else:
+				text = ws.merge_corrections(body, ws.plain(body), mine)
+				if text is None:
+					res["result"] = _("Skipped: your corrections could not be fitted into the page's markup.")
+					continue
 			new = ws.build_page(head, text, foot, entry["to_level"], me)
 			base = {"baserevid": entry["revid"], "nocreate": 1}
 		if n:
