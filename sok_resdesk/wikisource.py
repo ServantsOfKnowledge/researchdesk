@@ -40,8 +40,15 @@ def _title(raw: str) -> str:
 def index_titles(profile, limit: int = 0) -> list[str]:
 	"""The Index pages the profile names: its list, then its category's, once each."""
 	out = [_title(t) for t in (profile.wiki_indexes or "").splitlines() if t.strip()]
+	if cint(profile.get("wiki_all")):
+		wiki = client(profile)
+		index_ns, _page_ns = wiki.namespaces()
+		for title in wiki.all_indexes(index_ns):
+			out.append(title)
+			if limit and len(out) >= limit:
+				break
 	category = (profile.wiki_category or "").strip()
-	if category:
+	if category and not (limit and len(out) >= limit):
 		wiki = client(profile)
 		index_ns, _page_ns = wiki.namespaces()
 		for title in wiki.indexes_in_category(category, index_ns):
@@ -80,6 +87,7 @@ def plan(run_name: str, profile, limit: int, log) -> list[list]:
 	"""The books to do: [[item_id, Index title], …] for the batches."""
 	log(
 		f"Listing the Index pages of {profile.wiki_site}"
+		+ (" (every Index page)" if cint(profile.get("wiki_all")) else "")
 		+ (f" in {profile.wiki_category}" if profile.wiki_category else "")
 	)
 	titles = index_titles(profile, limit)
@@ -101,6 +109,15 @@ def pages_of(wiki: ws.WikiClient, index_title: str, level: int) -> tuple[list[di
 		pages.append({"leaf": p["leaf"], "text": p["text"], "label": str(p["leaf"] + 1)})
 		checked = checked and p["quality"] >= 3
 	return pages, checked and bool(pages), seen, levels
+
+
+def _progress_fields(levels: str) -> dict:
+	"""wiki_percent and wiki_todo of the book (None when its levels are not known): what the Items list
+	filters and sorts on to find the books that most need proofreading."""
+	if not levels:
+		return {"wiki_percent": None, "wiki_todo": None}
+	p = ws.progress(levels)
+	return {"wiki_percent": p["percent"], "wiki_todo": p["no_text"] + p["not_proofread"] + p["problematic"]}
 
 
 def ingest_one(entry: list, profile, fetch_text: bool, force: bool = False, buffer=None) -> tuple[str, int]:
@@ -148,6 +165,7 @@ def ingest_one(entry: list, profile, fetch_text: bool, force: bool = False, buff
 			"wiki_site": site,
 			"wiki_index": index_title,
 			"wiki_levels": levels,
+			**_progress_fields(levels),
 			"page_count": scan_pages or seen or record.get("page_count") or 0,
 			"has_page_text": bool(pages),
 			"has_fulltext": bool(pages),

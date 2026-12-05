@@ -110,6 +110,14 @@ class WikiClient:
 			for m in data.get("query", {}).get("categorymembers", []):
 				yield m["title"]
 
+	def all_indexes(self, index_ns: int = INDEX_NS):
+		"""Titles of every Index page on the wiki (redirects left out), in name order."""
+		for data in self.query(
+			list="allpages", apnamespace=index_ns, aplimit=500, apfilterredir="nonredirects"
+		):
+			for m in data.get("query", {}).get("allpages", []):
+				yield m["title"]
+
 	def wikitext(self, title: str) -> str:
 		data = self.get(
 			action="query", prop="revisions", rvprop="content", rvslots="main", titles=title, redirects=1

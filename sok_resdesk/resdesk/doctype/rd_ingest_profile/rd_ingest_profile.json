@@ -37,6 +37,7 @@
   "wiki_site",
   "wiki_category",
   "wiki_indexes",
+  "wiki_all",
   "wiki_quality",
   "column_break_1",
   "max_items",
@@ -251,6 +252,13 @@
    "label": "Index Pages",
    "depends_on": "eval:doc.source=='Wikisource'",
    "description": "Index pages to bring in, one per line (Index:Name.pdf). Used with, or instead of, a category."
+  },
+  {
+   "fieldname": "wiki_all",
+   "fieldtype": "Check",
+   "label": "Every Index Page on This Wikisource",
+   "depends_on": "eval:doc.source=='Wikisource'",
+   "description": "Bring in every book on this Wikisource (all its Index pages), for example every Kannada book on kn.wikisource.org. Use Max Items to try a few first."
   },
   {
    "fieldname": "wiki_quality",

@@ -101,6 +101,9 @@ class TestWikisourceSource(OpsTestCase):
 		book = frappe.get_doc("RD Item", ITEM)
 		self.assertEqual(len(book.wiki_levels), book.page_count)
 		self.assertEqual(book.wiki_levels[:2], "43")  # validated, then proofread
+		# what the Items list sorts on to find the books that need proofreading most
+		self.assertTrue(0 < book.wiki_percent < 100)
+		self.assertGreater(book.wiki_todo, 0)
 		self.assertEqual(
 			frappe.get_doc("RD Item", ITEM).wiki_levels.count("-"),
 			0 if book.page_count <= 4 else book.page_count - 4,
