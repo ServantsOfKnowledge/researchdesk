@@ -285,6 +285,14 @@ def markup_safe(body: str) -> bool:
 	return same_text(plain(body), body)
 
 
+def new_page(text: str, level: int, user: str) -> str:
+	"""The wikitext of a Page that does not exist yet: Proofread Page's usual header and footer."""
+	head = (
+		f'<noinclude><pagequality level="{int(level)}" user="{user}" /><div class="pagetext">\n\n</noinclude>'
+	)
+	return f"{head}{text.strip()}<noinclude>\n\n\n</div></noinclude>"
+
+
 def build_page(head: str, text: str, foot: str, level: int, user: str) -> str:
 	"""The page with its quality set to `level` by `user` and `text` as its body."""
 	tag = f'<pagequality level="{int(level)}" user="{user}" />'

@@ -241,6 +241,24 @@ class TestWikisourceSource(OpsTestCase):
 		# proofread there by Reader, unchanged and validated here by me: a second pair of eyes
 		self.assertEqual((by_leaf[1]["kind"], by_leaf[1]["to_level"]), ("validated", 4))
 
+	def test_the_books_text_can_fill_pages_that_are_missing_on_wikisource(self):
+		from sok_resdesk import wikisource
+
+		pagetext = self.send_setup()
+		sent, _revid = self.fake_wikimedia()
+		frappe.db.set_value("RD Item", ITEM, "page_count", 10)
+		pagetext.save(ITEM, 5, "ocr text", "OCR", "Machine", reindex=False)
+		# without asking, only my own corrections
+		self.assertEqual(sorted(p["leaf"] for p in wikisource.send_plan(ITEM)["pages"]), [1, 2])
+		by_leaf = {p["leaf"]: p for p in wikisource.send_plan(ITEM, fill=1)["pages"]}
+		self.assertEqual((by_leaf[5]["kind"], by_leaf[5]["to_level"], by_leaf[5]["revid"]), ("create", 1, 0))
+		out = wikisource.send_pages(ITEM, [{"leaf": 5, "revid": 0}], fill=1)
+		self.assertEqual(out[0]["result"], "created")
+		self.assertEqual((sent[0]["title"], sent[0]["createonly"]), ("Page:Kanaka.pdf/6", 1))
+		self.assertNotIn("baserevid", sent[0])
+		self.assertIn('<pagequality level="1" user="Volunteer" />', sent[0]["text"])
+		self.assertIn("ocr text", sent[0]["text"])
+
 	def test_my_proofreading_of_a_page_is_not_my_validation_of_it(self):
 		from sok_resdesk import wikisource
 

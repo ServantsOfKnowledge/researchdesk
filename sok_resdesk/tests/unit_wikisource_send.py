@@ -64,3 +64,14 @@ def test_revisions_reads_existing_pages_only():
 	assert ws.revisions(Api(), ["Page:A.pdf/1", "Page:A.pdf/2"]) == {
 		"Page:A.pdf/1": {"revid": 5, "timestamp": "t", "content": "x"}
 	}
+
+
+def test_a_new_page_has_the_proofread_page_header_and_footer():
+	from sok_resdesk.core import wikisource as ws
+
+	page = ws.new_page("  ಪಠ್ಯ  ", 1, "Volunteer")
+	assert page.startswith('<noinclude><pagequality level="1" user="Volunteer" />')
+	assert page.endswith("</div></noinclude>")
+	parts = ws.split_page(page)
+	assert parts and parts[1] == "ಪಠ್ಯ"
+	assert ws.parse_page(page) == {"quality": 1, "user": "Volunteer", "text": "ಪಠ್ಯ"}

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.147.0 (2026-12-05): Complete a Wikisource book, then give it back
+
+- **Corrections can go back to Wikisource.** The *Books from Wikisource* page said they never do; it now points to **Send to Wikisource** (0.50).
+- **Add the book's text to empty or missing Wikisource pages.** In **Send to Wikisource**, *Also add this book's text to pages that are empty
+  or missing on Wikisource* lists the pages with no text there. Each is created or filled under your own Wikimedia account as *not proofread*
+  (level 1), or *proofread* (level 3) when you proofread it here. A page that already has text there is never touched.
+
 ## 0.145.0 (2026-12-05): The phone search box: no typing helper, Search inside the box
 
 - **Fix:** 0.143.0 meant to hide **Type in…** on a phone, but a later style put it back and it still squeezed the search box. It is now hidden
