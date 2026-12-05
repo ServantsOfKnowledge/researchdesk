@@ -247,7 +247,7 @@ class TestWikisourceSource(OpsTestCase):
 		pagetext = self.send_setup()
 		sent, _revid = self.fake_wikimedia()
 		frappe.db.set_value("RD Item", ITEM, "page_count", 10)
-		pagetext.save(ITEM, 5, "ocr text", "OCR", "Machine", reindex=False)
+		pagetext.save(ITEM, 5, "ocr text", "Machine draft", "Machine", reindex=False)
 		# without asking, only my own corrections
 		self.assertEqual(sorted(p["leaf"] for p in wikisource.send_plan(ITEM)["pages"]), [1, 2])
 		by_leaf = {p["leaf"]: p for p in wikisource.send_plan(ITEM, fill=1)["pages"]}
