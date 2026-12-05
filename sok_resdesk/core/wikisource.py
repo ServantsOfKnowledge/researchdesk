@@ -118,6 +118,26 @@ class WikiClient:
 			for m in data.get("query", {}).get("allpages", []):
 				yield m["title"]
 
+	def recent_changes(self, since: str, index_ns: int = INDEX_NS, page_ns: int = PAGE_NS):
+		"""Yields {"title", "user", "timestamp"} of every edit or new Index or Page since `since` (an ISO
+		time), oldest first. The wiki keeps recent changes for about a month only."""
+		for data in self.query(
+			list="recentchanges",
+			rcstart=since,
+			rcdir="newer",
+			rcnamespace=f"{index_ns}|{page_ns}",
+			rctype="edit|new",
+			rcprop="title|user|timestamp",
+			rclimit=500,
+		):
+			for c in data.get("query", {}).get("recentchanges", []):
+				yield {
+					"title": c["title"],
+					"ns": c.get("ns"),
+					"user": c.get("user", ""),
+					"timestamp": c.get("timestamp", ""),
+				}
+
 	def wikitext(self, title: str) -> str:
 		data = self.get(
 			action="query", prop="revisions", rvprop="content", rvslots="main", titles=title, redirects=1
@@ -193,6 +213,28 @@ def page_number(page_title: str, filename: str) -> int | None:
 	"""`Page:Some book.pdf/12` → 12."""
 	m = re.search(r"/(\d+)$", page_title)
 	return int(m.group(1)) if m and filename_of(page_title).startswith(f"{filename}/") else None
+
+
+def changes_by_book(changes, index_ns: int = INDEX_NS, page_ns: int = PAGE_NS) -> dict:
+	"""{scan file name: [{"leaf", "user", "timestamp"}, …]} from recent changes. A change to a book's
+	Index page has leaf None; one to `Page:Name.pdf/12` has leaf 11. Other pages are ignored. The
+	namespaces are told by number, since each wiki names Index and Page in its own language."""
+	out: dict = {}
+	for c in changes:
+		title = c.get("title", "")
+		if ":" not in title:
+			continue
+		rest = title.split(":", 1)[1].strip()
+		if c.get("ns") == index_ns:
+			name, leaf = rest, None
+		elif c.get("ns") == page_ns and (m := re.fullmatch(r"(.+)/(\d+)", rest)):
+			name, leaf = m.group(1), int(m.group(2)) - 1
+		else:
+			continue
+		out.setdefault(name, []).append(
+			{"leaf": leaf, "user": c.get("user", ""), "timestamp": c.get("timestamp", "")}
+		)
+	return out
 
 
 def item_id_for(site: str, index_title: str) -> str:

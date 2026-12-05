@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.151.0 (2026-12-05): Keeping a Wikisource in step
+
+- **Read only what changed.** An Ingest Profile for Wikisource can tick **Read Only Books Changed Since the Last Run**: a later run asks
+  Wikisource for its recent changes and reads only the books whose Index or Pages changed, and any new book. A first run, or one after about
+  three weeks, reads everything.
+- **Proofreaders are told.** Someone who proofread or validated a page here gets a Desk alert when someone else changes that page on
+  Wikisource, naming the book and the pages, so they refresh and look before sending.
+
 ## 0.150.0 (2026-12-05): Bring in a whole Wikisource, and find the books that need proofreading
 
 - **A whole Wikisource in one profile.** An Ingest Profile for Wikisource can take **Every Index Page on This Wikisource** (every Kannada book on
