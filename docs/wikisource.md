@@ -18,6 +18,7 @@ Desk → Ingest Profiles → New, **Source: Wikisource**:
 | **Wikisource Address** | `kn.wikisource.org`, for example |
 | **Category of Index Pages** | a category whose Index pages are the books (`Category:Books`) |
 | **Index Pages** | Index pages to take, one per line (`Index:Name.pdf`; the `Index:` can be left out). Used with, or instead of, a category |
+| **Every Index Page on This Wikisource** | tick to bring in every book on this Wikisource, for example all Kannada books on `kn.wikisource.org`; use *Max Items* to try a few first. A big Wikisource (English has tens of thousands) takes a long time and a lot of room: start small |
 | **Pages to Take** | which pages' text comes in: *Any text* (every page that has text), *Proofread* (a person has checked it; the default) or *Validated* (checked by a second person too) |
 
 **Check Wikisource** says how many Index pages it finds and shows the first book's details before
@@ -41,6 +42,19 @@ pages in the background, like any other run.
 A run reads each book again (the wiki's pages are fetched in bulk); a book whose text and Index
 page have not changed is left as it is. **Refresh** on a book (or *Refresh Items Already in
 Catalogue* on the profile) reads it again regardless.
+
+## Find the books that need proofreading
+
+Take a whole language (**Every Index Page on This Wikisource**), then use the Items list in the Desk:
+its menu has **Wikisource books to proofread**, which shows the books on Wikisource that are not fully
+proofread, the least done first. Each book has *Wikisource Percent Proofread* and *Wikisource Pages
+Still to Do* (columns to filter and sort by), kept from the last time it was read from Wikisource.
+
+Then take the work from there: open a book, proofread its pages here
+([Proofreading and re-OCR](staff-guide.md#proofreading-and-re-ocr)), and give them back with **Actions → Send to Wikisource**
+([Wikimedia](wikimedia.md#send-your-corrections-back-to-wikisource)): pages you proofread go back as
+*proofread*, pages you validated as *validated*, and pages that are still empty there can be filled from
+the book's text. Refresh the book afterwards to see its new progress.
 
 ## Start a book here, then proofread it there
 

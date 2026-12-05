@@ -84,9 +84,13 @@ class RDIngestProfile(Document):
 		if self.is_wikisource:
 			if not (self.wiki_site or "").strip():
 				raise IAError("Give the Wikisource's address, e.g. kn.wikisource.org")
-			if not (self.wiki_category or "").strip() and not (self.wiki_indexes or "").strip():
-				raise IAError("Give a category of Index pages, or list Index pages")
-			return f"books on {self.wiki_site.strip()}" + (
+			if (
+				not self.wiki_all
+				and not (self.wiki_category or "").strip()
+				and not (self.wiki_indexes or "").strip()
+			):
+				raise IAError("Give a category of Index pages, list Index pages, or take every Index page")
+			return f"{'every book' if self.wiki_all else 'books'} on {self.wiki_site.strip()}" + (
 				f" in {self.wiki_category.strip()}" if (self.wiki_category or "").strip() else ""
 			)
 		if self.scope_type == "Metadata File":

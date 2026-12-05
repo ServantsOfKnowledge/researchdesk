@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.150.0 (2026-12-05): Bring in a whole Wikisource, and find the books that need proofreading
+
+- **A whole Wikisource in one profile.** An Ingest Profile for Wikisource can take **Every Index Page on This Wikisource** (every Kannada book on
+  `kn.wikisource.org`, say) instead of a category or a list. *Max Items* tries a few first.
+- **A worklist of books to proofread.** The Items list has **Wikisource books to proofread** in its menu: books on Wikisource that are not
+  fully proofread, least done first. Books now carry *Wikisource Percent Proofread* and *Wikisource Pages Still to Do* to filter and sort by
+  (filled when a book is read from Wikisource). From there: proofread here, then **Send to Wikisource**.
+
 ## 0.149.0 (2026-12-05): Start a book on Wikisource
 
 - **Give a scan to Wikisource's volunteers.** **Actions → Start on Wikisource** on a book whose PDF the library holds uploads the PDF to

@@ -379,6 +379,8 @@ def upsert_item(
 		"wiki_site",
 		"wiki_index",
 		"wiki_levels",
+		"wiki_percent",
+		"wiki_todo",
 	)
 	for field in simple:
 		if locked and field in DESCRIPTIVE:

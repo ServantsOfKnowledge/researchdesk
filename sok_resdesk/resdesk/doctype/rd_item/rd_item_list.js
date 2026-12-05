@@ -16,6 +16,18 @@ frappe.listview_settings["RD Item"] = {
 		}[doc.visibility || "Public"];
 	},
 	onload(listview) {
+		// the books on Wikisource that most need proofreading: fewest pages done first
+		listview.page.add_menu_item(__("Wikisource books to proofread"), () => {
+			frappe.route_options = { source: "Wikisource", wiki_percent: ["<", 100] };
+			listview.filter_area.clear().then(() => {
+				listview.filter_area.add([["RD Item", "source", "=", "Wikisource"], ["RD Item", "wiki_percent", "<", 100]]);
+				try {
+					listview.sort_selector.set_value("wiki_percent", "asc");
+				} catch (e) {
+					/* the sort can be chosen by hand: Wikisource Percent Proofread */
+				}
+			});
+		});
 		listview.page.add_menu_item(__("Re-OCR the worst books"), () =>
 			frappe.call({ method: "sok_resdesk.reocr.engine_status" }).then((r) => {
 				if (!r.message.installed) return frappe.msgprint(__("The OCR engine (Tesseract) isn't installed on this server."));

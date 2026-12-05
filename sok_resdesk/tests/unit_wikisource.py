@@ -130,3 +130,12 @@ def test_a_new_index_page_reads_back_as_the_books_details():
 		"Mysore",
 		"1931",
 	)
+
+
+def test_every_index_page_of_a_wikisource_is_listed_across_batches():
+	first = {
+		"query": {"allpages": [{"title": "Index:A.pdf"}, {"title": "Index:B.pdf"}]},
+		"continue": {"apcontinue": "C", "continue": "-||"},
+	}
+	last = {"query": {"allpages": [{"title": "Index:C.djvu"}]}}
+	assert list(client(first, last).all_indexes()) == ["Index:A.pdf", "Index:B.pdf", "Index:C.djvu"]
