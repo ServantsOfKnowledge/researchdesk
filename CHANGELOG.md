@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.142.0 (2026-12-05): A tighter home page on a phone
+
+- **Search on fewer lines.** On a phone the search box and **Search** button share a row; *Match* and *Search in* sit side by side with their
+  labels above; the "Type in…" helper shows only its button until it is switched on; the book count that repeated the results line is hidden.
+- **The language switch leaves the top bar on a phone.** It is still there on a tablet or desktop.
+- **The top bar fits one row.** The portal name leaves the top bar on a phone (the logo stays, and the name is under it on the page), so the
+  text-size and menu buttons no longer wrap onto a second row.
+
 ## 0.141.0 (2026-12-05): The logo beside the name
 
 - **An ingest profile can be renamed.** Click its name at the top of the profile to rename it; runs, exports and books that use it follow the new name.

@@ -293,7 +293,18 @@
 	.rd-hit { grid-template-columns: 56px 1fr 32px; gap: 10px; }
 	.rd-hit__thumb, .rd-hit__thumb img { width: 56px; height: 76px; }
 	.rd-snippet { overflow-wrap: anywhere; }
-	.rd-search { flex-direction: column; }
+}
+
+/* phones: the top bar on one row, the search on few lines, no duplicate count */
+@media (max-width: 700px) {
+	.navbar .rd-brand__name, .navbar .rd-langs { display: none; }
+	.rd-search__input { flex: 1; min-width: 0; }
+	.rd-ime__btn:not([aria-pressed="true"]):not(.is-on) ~ * { display: none; }
+	.rd-modes { gap: 8px 16px; }
+	.rd-modes .rd-count { display: none; }
+	.rd-searchopts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
+	.rd-searchopts label { flex-direction: column; align-items: stretch; gap: 2px; font-size: .85rem; }
+	.rd-searchopts select { width: 100%; min-height: 40px; }
 }
 
 /* the language switch in the top bar (a11y.js) */
