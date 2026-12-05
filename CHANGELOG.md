@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.145.0 (2026-12-05): The phone search box: no typing helper, Search inside the box
+
+- **Fix:** 0.143.0 meant to hide **Type in…** on a phone, but a later style put it back and it still squeezed the search box. It is now hidden
+  on a phone for good (Ctrl+M on a keyboard still turns it on).
+- **The Search icon sits inside the search box** on a phone, at its right end, instead of in a block beside it.
+
 ## 0.144.0 (2026-12-05): The accessibility page is brought up to date
 
 - **Accessibility help matches what is built.** It now describes Easy reading, says that scans with no text are read with OCR as they come in

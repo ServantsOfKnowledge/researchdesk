@@ -300,8 +300,9 @@
 @media (max-width: 700px) {
 	.navbar .rd-brand__name, .navbar .rd-langs { display: none; }
 	.rd-search__input { flex: 1; min-width: 0; }
-	.rd-ime { display: none; } /* typing in another language is for a keyboard (Ctrl+M) */
-	.rd-search__btn { padding: 0 14px; }
+	.rd-search { position: relative; }
+	.rd-search .rd-search__input { padding-right: 56px; }
+	.rd-search .rd-search__btn { position: absolute; top: 4px; right: 4px; bottom: 4px; width: 44px; padding: 0; justify-content: center; border-radius: 8px; }
 	.rd-search__icon { display: block; }
 	.rd-search__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 	.rd-modes { gap: 8px 16px; }
@@ -586,6 +587,8 @@ html[data-rd-colours="dark"] .rd-error:not(:empty) { color: #ff9b9b; border-colo
 .rd-ime__btn[aria-pressed="true"], .rd-ime__btn.is-on { background: var(--rd-accent); color: #fff; border-color: var(--rd-accent); }
 .rd-ime__code { max-width: 9em; }
 .rd-ime__msg:not(:empty) { color: var(--rd-muted); }
+/* phones: no typing helper (a keyboard has Ctrl+M); it squeezed the search box */
+@media (max-width: 700px) { .rd-ime { display: none; } }
 .rd-chips { display: inline-flex; flex-wrap: wrap; gap: 4px 6px; list-style: none; margin: 0; padding: 0; }
 .rd-chip { border: 1px solid var(--rd-border); background: var(--rd-soft); color: inherit; border-radius: 999px; padding: 2px 10px; min-height: 28px; cursor: pointer; }
 .rd-chip:hover, .rd-chip:focus-visible { border-color: var(--rd-accent); }
