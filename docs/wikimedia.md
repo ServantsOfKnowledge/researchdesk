@@ -11,8 +11,8 @@ Research Desk → **My Wikimedia Account**. The page lists the steps:
 1. Open the registration page (the link on that page) while logged in to Wikimedia.
 2. Propose an **OAuth 2.0** consumer and tick *This consumer is for use only by* your own
    username. An owner-only consumer needs no approval.
-3. Grant *Edit existing pages* and *Create, edit, and move pages*, and, to send photographs to
-   Commons, *Upload new files*.
+3. Grant *Edit existing pages* and *Create, edit, and move pages*, and, to send photographs or scanned
+   books to Commons, *Upload new files*.
 4. Submit, copy the **access token** Wikimedia shows, and paste it under **Connect**.
 
 Research Desk asks Wikimedia who the token belongs to and whether it may edit, then keeps it
@@ -59,6 +59,30 @@ share on those terms. Until it is chosen the button explains what to do.
 
 After sending, *Refresh from Source* on the book reads the pages again so this library shows the
 wiki's new level.
+
+## Start a book on Wikisource
+
+A book whose PDF this library holds has **Actions → Start on Wikisource**. It gives the scan to
+Commons and makes the book's **Index page** on the Wikisource you choose (`kn.wikisource.org` for
+Kannada), so volunteers can proofread it there. Before anything is sent the dialog shows:
+
+- the file name on Commons (the Index page takes the same name), the description page exactly as
+  Commons will get it, and the Index page with the book's title, author, language, publisher,
+  place and year;
+- what stops it, said plainly: a name already taken, the same file already on Commons, a Commons
+  category that does not exist, or a Wikisource with no Index template.
+
+You confirm the scan is the library's to give, or its owner agreed, under its licence, and that it
+cannot be taken back. The book needs an open licence Commons accepts (CC0, CC BY, CC BY-SA or public
+domain), a named author, and to be open to read here and not classified. The upload is under your
+own account, in pieces for a large PDF, and is refused, never forced, on any warning from Commons.
+
+Afterwards the book records its Commons file and its Index page. Use **Actions → Send to
+Wikisource** to add the book's text (from OCR) to the new pages as *not proofread*
+([Complete a book](wikisource.md#complete-a-book-then-give-it-back)). If the scan reached Commons but
+the Index page could not be made, the dialog says so, and the Index page can be made on the wiki
+from the file's page. Nothing here is tested against a particular Wikisource's own rules for books:
+volunteers there may rename, merge or ask for changes to the Index page.
 
 ## Giving photographs to Wikimedia Commons
 

@@ -113,6 +113,61 @@ class WikimediaClient:
 			return up
 		raise WikimediaError("The wiki is busy (maxlag); try again later")
 
+	def upload_chunked(self, filename: str, path: str, text: str, comment: str, chunk: int = 5 << 20) -> dict:
+		"""Upload a large file in pieces (the API's stash): for files over what one request takes (a book's
+		PDF). Warnings in the final step (a duplicate, a name taken…) are refused, never ignored."""
+		import os
+
+		size = os.path.getsize(path)
+		key, offset = "", 0
+		with open(path, "rb") as f:
+			while True:
+				piece = f.read(chunk)
+				data = {
+					"action": "upload",
+					"format": "json",
+					"formatversion": 2,
+					"maxlag": self.maxlag,
+					"stash": 1,
+					"filename": filename,
+					"filesize": size,
+					"offset": offset,
+					"token": self.csrf(),
+				}
+				if key:
+					data["filekey"] = key
+				for attempt in range(5):
+					out = self._read(
+						self.session.post(
+							self.api,
+							data=data,
+							files={"chunk": (filename, piece, "application/octet-stream")},
+							timeout=self.timeout * 5,
+						)
+					)
+					if out.get("error", {}).get("code") == "maxlag":
+						time.sleep(5 * (attempt + 1))
+						continue
+					break
+				self._check(out)
+				up = out.get("upload", {})
+				key = up.get("filekey") or key
+				offset += len(piece)
+				if offset >= size:
+					break
+		if not key:
+			raise WikimediaError("upload not accepted")
+		out = self.post(
+			action="upload", filename=filename, filekey=key, text=text, comment=comment, token=self.csrf()
+		)
+		up = out.get("upload", {})
+		if up.get("result") != "Success":
+			warnings = up.get("warnings") or {}
+			raise WikimediaError(
+				"warning: " + ", ".join(f"{k}" for k in warnings) if warnings else "upload not accepted"
+			)
+		return up
+
 	@staticmethod
 	def _check(out: dict) -> None:
 		err = out.get("error")

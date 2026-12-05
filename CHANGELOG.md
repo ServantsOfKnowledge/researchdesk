@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.149.0 (2026-12-05): Start a book on Wikisource
+
+- **Give a scan to Wikisource's volunteers.** **Actions → Start on Wikisource** on a book whose PDF the library holds uploads the PDF to
+  Wikimedia Commons (in pieces, so a large book works) and makes its Index page on the Wikisource you choose, under your own Wikimedia account,
+  after a review of exactly what goes and what stops it. The book then records its Commons file and Index page, and **Send to Wikisource**
+  can add its OCR text to the new pages as *not proofread*. Needs a free licence, a named author, and an access token with *Upload new files*.
+- **Send to Wikisource is available on any book that is on Wikisource**, not only those read from it.
+
 ## 0.148.0 (2026-12-05): How far a Wikisource book is
 
 - **Per-page progress.** A book read from Wikisource now keeps every page's level there (without text, not proofread, problematic,

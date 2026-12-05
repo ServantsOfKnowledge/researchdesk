@@ -42,6 +42,12 @@ A run reads each book again (the wiki's pages are fetched in bulk); a book whose
 page have not changed is left as it is. **Refresh** on a book (or *Refresh Items Already in
 Catalogue* on the profile) reads it again regardless.
 
+## Start a book here, then proofread it there
+
+Books go the other way too. **Actions → Start on Wikisource** gives a book's scan to Wikimedia
+Commons and makes its Index page, so Wikisource's volunteers can proofread it:
+[Wikimedia](wikimedia.md#start-a-book-on-wikisource).
+
 ## How far a book is
 
 Each page on Wikisource has a level: *without text*, *not proofread*, *problematic*, *proofread* or
