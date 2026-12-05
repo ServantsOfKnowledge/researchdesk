@@ -42,6 +42,11 @@ that gets in your way (see *Reporting a problem*).
 
 **Reading**
 
+- **Easy reading** is a third way to read: one page of the book's text at a time, big and calm,
+  with a text size, serif or sans letters, Light, Sepia or Dark colours, line spacing and column
+  width that you choose and the browser keeps. Previous and Next, the arrow keys, a swipe or a
+  slider turn pages; the book's Contents lets you jump; *Continue reading* returns to where you
+  stopped. Books set to *Read only* or *Research only* keep Page & text as their only reader.
 - **Page & text** shows each page's OCR text beside its image: text a screen reader reads, a
   magnifier enlarges and a braille display shows. Proofread pages are the most reliable.
 - **Read aloud** (Page & text) speaks the page with the device's own voice for the book's
@@ -68,8 +73,9 @@ that gets in your way (see *Reporting a problem*).
 - **Type in your own language** (**Type in…** beside search boxes and the proofreading text, or
   Ctrl+M): Kannada, Hindi, Tamil and 20 more languages on any keyboard, with several ways of
   typing where a language has them. It follows the portal's language and is kept in the browser.
-  Helpful to readers without an Indic keyboard, with a motor difficulty (transliteration needs
-  fewer keys than hunting for letters) or on a phone.
+  Helpful to readers without an Indic keyboard or with a motor difficulty (transliteration needs
+  fewer keys than hunting for letters). On a phone the helper is hidden, to leave the search box
+  its room; the phone's own keyboard for the language does the same job.
 - **No long lists of languages**: proofreading shows the book's languages as buttons and takes a
   language by its code (`kan`) or a bit of its name, with suggestions as you type, so the editor
   stays next to the page image and the page is short to move through with a screen reader or a
@@ -94,10 +100,13 @@ offers Kannada or another language).
 
 ## Not yet
 
-- **Marking a region of a page image** and **drawing a zone** still need a mouse or a finger;
-  keyboard users use *Add a note* and *Add a zone* instead.
-- **Scanned pages without OCR text** (and pages whose OCR is poor) cannot be read by a screen
-  reader; proofreading fixes the text page by page.
+- **Marking a region of a page image** and **drawing a zone** on the image itself still need a
+  mouse or a finger; keyboard users use *Add a note* and *Add a zone* instead (a zone, once
+  added, is moved and resized with the arrow keys).
+- **Pages OCR reads badly** (faint print, old type, a script or language the OCR model is weak in)
+  give a screen reader poor text. A scan with no text layer at all is read with OCR as it comes
+  in, so most books have text; proofreading, and re-OCR of the worst books, fix the rest page by
+  page. A page image on its own has only its text name (*Page image 12*).
 - **The Desk** (the staff side) is Frappe's own interface: it works with the keyboard and has
   shortcuts, but it has not been tested with screen readers by us. Our own Desk pages (Server,
   People & Roles, Background Jobs, Portal Translations, Help) are checked with axe-core like the
@@ -118,6 +127,8 @@ offers Kannada or another language).
 | 0.68 | **About me**: readers can say they are blind, low-vision, deaf or hard of hearing, or have a motor difficulty or dyslexia, and what would help; managers can offer support |
 | 0.70.1 | the review below: About me fixes, and the page joins the CI accessibility check |
 | 0.71 | typing in your own language (jquery.ime) in search boxes and proofreading; proofreading languages by code instead of a long list |
+| 0.137 | **Easy reading**: one page of text at a time, with size, typeface, colours and spacing the reader chooses |
+| 0.140–0.143 | a lighter home page: the links in a **Browse** menu, search options on one line, and on a phone the search box with its **Search** button as an icon |
 
 ## Review of the About me page (October 2026, v0.70)
 
@@ -200,7 +211,7 @@ them every day.
       Marrakesh Treaty, including books for members only
 - [ ] Test typing in your own language (jquery.ime) and the language box with NVDA, JAWS and TalkBack
 - [ ] Marking regions and drawing zones by keyboard on the image itself
-- [ ] Better text for scans without OCR: proofreading drives, and re-OCR on ingest for books
-      archive.org has no text for
+- [x] Scans without text are read with OCR as they come in, and the worst books can be re-OCR'd (v0.40)
+- [ ] Better text for the pages OCR still reads badly: proofreading drives
 - [ ] Plain-language help, and the help pages themselves in Kannada and other languages
 - [ ] Contribute fixes for Frappe's Desk upstream where staff using screen readers need them

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.144.0 (2026-12-05): The accessibility page is brought up to date
+
+- **Accessibility help matches what is built.** It now describes Easy reading, says that scans with no text are read with OCR as they come in
+  (so only pages OCR reads badly are left to proofreading), says the typing helper is hidden on a phone, and lists the recent releases.
+
 ## 0.143.0 (2026-12-05): The phone's search box works again
 
 - **Search is an icon on a phone.** The **Search** button is a magnifying glass there (its name is still read out), so the box has the room.
