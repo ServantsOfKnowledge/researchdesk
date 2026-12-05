@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.148.0 (2026-12-05): How far a Wikisource book is
+
+- **Per-page progress.** A book read from Wikisource now keeps every page's level there (without text, not proofread, problematic,
+  proofread, validated), not only the pages it took text from. Its portal page says how much is proofread and validated and links to help
+  proofread it; the Desk form shows the same as indicators. The figures update when the book is read again (a run, or **Refresh**); books
+  already in the catalogue are read once more on their next run to fill them in.
+- **Pages in Send to Wikisource link to Wikisource**, to look at or edit there.
+
 ## 0.147.0 (2026-12-05): Complete a Wikisource book, then give it back
 
 - **Corrections can go back to Wikisource.** The *Books from Wikisource* page said they never do; it now points to **Send to Wikisource** (0.50).

@@ -218,6 +218,15 @@
 						{% if item.source_url %}<a class="rd-btn" href="{{ item.source_url }}" rel="noopener">{{ _("Its page at the source") }}</a>{% endif %}
 					</p>
 					{% if text_reader %}<p class="rd-muted">{{ _("Its text, page by page, is under Page & text.") }}</p>{% endif %}
+					{% if wiki_progress and wiki_progress.total %}
+					<p class="rd-muted rd-wikiprogress">
+						{{ _("On Wikisource: {0}% proofread").format(wiki_progress.percent) }}
+						({{ wiki_progress.validated }} {{ _("validated") }}, {{ wiki_progress.proofread }} {{ _("proofread") }},
+						{{ wiki_progress.not_proofread + wiki_progress.problematic }} {{ _("still to check") }},
+						{{ wiki_progress.no_text }} {{ _("without text") }}, {{ _("of") }} {{ wiki_progress.total }} {{ _("pages") }}).
+						{% if item.source_url %}<a href="{{ item.source_url }}" rel="noopener">{{ _("Help proofread it") }}</a>{% endif %}
+					</p>
+					{% endif %}
 				</div>
 				{% else %}
 				<div class="rd-card rd-muted">{{ _("No readable copy is available online for this book.") }}</div>

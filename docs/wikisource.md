@@ -42,6 +42,19 @@ A run reads each book again (the wiki's pages are fetched in bulk); a book whose
 page have not changed is left as it is. **Refresh** on a book (or *Refresh Items Already in
 Catalogue* on the profile) reads it again regardless.
 
+## How far a book is
+
+Each page on Wikisource has a level: *without text*, *not proofread*, *problematic*, *proofread* or
+*validated*. Whenever a book is read from Wikisource (a run, or **Refresh**) its pages' levels are
+kept, whatever level you chose to take text at. The book's page on the portal says, for example,
+*On Wikisource: 62% proofread (40 validated, 120 proofread, 30 still to check, 66 without text, of
+256 pages)* with a link to help proofread it there. In the Desk the book's form shows the same as two
+indicators at the top. The figures are as of the last read, so they move when you refresh the book
+or the profile runs again (a book whose pages did not change is left as it is).
+
+In **Send to Wikisource**, each page's name is a link to that page on Wikisource, to look at or edit
+there.
+
 ## Complete a book, then give it back
 
 A book taken from Wikisource often has gaps: pages with no text there, or text nobody has checked.

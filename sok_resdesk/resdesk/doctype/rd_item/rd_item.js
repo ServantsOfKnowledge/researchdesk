@@ -45,6 +45,7 @@ frappe.ui.form.on("RD Item", {
 			frm.add_custom_button(__("Read Details From the Title Pages"), () => read_front_details(frm), __("Actions"));
 		}
 		if (frm.doc.source === "Wikisource" && frm.doc.wiki_index) {
+			wikisource_progress(frm);
 			frm.add_custom_button(__("Send to Wikisource"), () => send_to_wikisource(frm), __("Actions"));
 		}
 		if (frm.doc.item_type === "Photograph" && !frm.doc.commons_file && frappe.user.has_role(["System Manager", "ResDesk Manager", "ResDesk Cataloguer", "ResDesk Proofreader"])) {
@@ -270,6 +271,17 @@ frappe.ui.form.on("RD Item", {
 	},
 });
 
+// How far the book is on Wikisource (read when the book was last ingested or refreshed).
+function wikisource_progress(frm) {
+	const lv = frm.doc.wiki_levels || "";
+	if (!lv) return;
+	const n = (c) => lv.split(c).length - 1;
+	const done = n("3") + n("4");
+	frm.dashboard.add_indicator(__("Wikisource: {0} of {1} pages proofread ({2} validated)", [done, lv.length, n("4")]), done === lv.length ? "green" : done ? "orange" : "red");
+	const open = n("0") + n("-") + n("1") + n("2");
+	if (open) frm.dashboard.add_indicator(__("{0} pages still to type or check", [open]), "gray");
+}
+
 // The person's own corrections, shown against the wiki's pages before anything is sent as them.
 function send_to_wikisource(frm, fill) {
 	const esc = frappe.utils.escape_html;
@@ -294,7 +306,7 @@ function send_to_wikisource(frm, fill) {
 			return;
 		}
 		const row = (p) =>
-			`<div class="mb-3"><label><input type="checkbox" class="ws-send" data-leaf="${p.leaf}" data-rev="${p.revid}" checked> <b>${esc(p.page)}</b>
+			`<div class="mb-3"><label><input type="checkbox" class="ws-send" data-leaf="${p.leaf}" data-rev="${p.revid}" checked> <a href="${esc(p.url || "#")}" target="_blank" rel="noopener"><b>${esc(p.page)}</b></a>
 			 ${{ validated: __("validate (level 4)"), create: p.to_level === 3 ? __("add the page, proofread (level 3)") : __("add the page from OCR, not proofread (level 1)"), fill: p.to_level === 3 ? __("fill the empty page, proofread (level 3)") : __("fill the empty page from OCR, not proofread (level 1)") }[p.kind] || __("proofread (level 3)")}</label>` +
 			(p.diff && p.diff.length ? `<pre style="max-height:12em;overflow:auto;font-size:12px">${p.diff.map(esc).join("\n")}</pre>` : "") +
 			"</div>";

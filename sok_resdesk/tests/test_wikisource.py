@@ -96,6 +96,16 @@ class TestWikisourceSource(OpsTestCase):
 		authors = sorted(r.creator for r in book.creators)
 		self.assertEqual(authors, ["Kanakadasa", "Other Poet"])
 
+	def test_every_pages_level_on_the_wiki_is_kept(self):
+		self.run_profile()
+		book = frappe.get_doc("RD Item", ITEM)
+		self.assertEqual(len(book.wiki_levels), book.page_count)
+		self.assertEqual(book.wiki_levels[:2], "43")  # validated, then proofread
+		self.assertEqual(
+			frappe.get_doc("RD Item", ITEM).wiki_levels.count("-"),
+			0 if book.page_count <= 4 else book.page_count - 4,
+		)
+
 	def test_the_pages_taken_follow_the_level(self):
 		frappe.db.set_value("RD Ingest Profile", self.profile.name, "wiki_quality", "Any text")
 		self.run_profile()

@@ -100,3 +100,18 @@ def test_the_client_follows_continuation_and_reports_errors():
 		client({"query": {"pages": [{"title": "Index:X", "missing": True}]}}).wikitext("Index:X")
 	with pytest.raises(ws.WikiError, match="Bad title"):
 		client({"error": {"code": "badtitle", "info": "Bad title"}}).wikitext("x")
+
+
+def test_a_books_levels_become_counts_and_a_percentage():
+	levels = ws.levels_string({0: 4, 1: 3, 2: 1, 4: 2, 5: 0}, 7)
+	assert levels == "431-20-"
+	assert ws.progress(levels) == {
+		"total": 7,
+		"validated": 1,
+		"proofread": 1,
+		"problematic": 1,
+		"not_proofread": 1,
+		"no_text": 3,
+		"percent": 29,
+	}
+	assert ws.progress("")["percent"] == 0 and ws.levels_string({}, 0) == ""

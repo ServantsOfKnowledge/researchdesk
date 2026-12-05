@@ -108,6 +108,10 @@ def get_context(context):
 		if record.get("from_repository") or record.get("from_wikisource")
 		else ("pdf" if record.get("pdf_url") else "none")
 	)
+	if record.get("wiki_levels"):
+		from sok_resdesk.core.wikisource import progress
+
+		context.wiki_progress = progress(record["wiki_levels"])
 	if restricted:
 		context.reader = "none"  # archive.org's reader and a PDF in a frame both allow downloads
 	context.pdf_url = record.get("pdf_url") or ""
