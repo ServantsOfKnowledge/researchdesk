@@ -151,6 +151,28 @@ class WikiClient:
 		yield from sorted(got, key=lambda p: p["leaf"])
 
 
+def levels_string(seen: dict, total: int) -> str:
+	"""One character per scan page: its level (0–4) on the wiki, or - when the page is not there."""
+	return "".join(str(seen[i]) if i in seen else "-" for i in range(max(int(total), 0)))
+
+
+def progress(levels: str) -> dict:
+	"""How far the book is on the wiki, from `levels_string`: counts by level, and the percent proofread
+	(proofread or validated). A page that is missing or has no text counts as *no text*."""
+	levels = levels or ""
+	count = {c: levels.count(c) for c in "01234-"}
+	total = len(levels)
+	return {
+		"total": total,
+		"validated": count["4"],
+		"proofread": count["3"],
+		"problematic": count["2"],
+		"not_proofread": count["1"],
+		"no_text": count["0"] + count["-"],
+		"percent": round(100 * (count["3"] + count["4"]) / total) if total else 0,
+	}
+
+
 # -- names and addresses -----------------------------------------------------------------------------
 
 

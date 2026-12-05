@@ -87,18 +87,20 @@ def plan(run_name: str, profile, limit: int, log) -> list[list]:
 	return [[ws.item_id_for(profile.wiki_site, t), t] for t in titles]
 
 
-def pages_of(wiki: ws.WikiClient, index_title: str, level: int) -> tuple[list[dict], bool, int]:
-	"""(page texts at or above `level`, whether they are all proofread, scan pages seen)."""
+def pages_of(wiki: ws.WikiClient, index_title: str, level: int) -> tuple[list[dict], bool, int, dict]:
+	"""(page texts at or above `level`, whether they are all proofread, scan pages seen, and every
+	page's level on the wiki {leaf: 0–4}; a page with no text is 0)."""
 	filename = ws.filename_of(index_title)
 	_index_ns, page_ns = wiki.namespaces()
-	pages, seen, checked = [], 0, True
+	pages, seen, checked, levels = [], 0, True, {}
 	for p in wiki.pages(filename, page_ns):
 		seen = max(seen, p["leaf"] + 1)
+		levels[p["leaf"]] = p["quality"] if p["text"].strip() else 0
 		if p["quality"] < level or not p["text"].strip():
 			continue
 		pages.append({"leaf": p["leaf"], "text": p["text"], "label": str(p["leaf"] + 1)})
 		checked = checked and p["quality"] >= 3
-	return pages, checked and bool(pages), seen
+	return pages, checked and bool(pages), seen, levels
 
 
 def ingest_one(entry: list, profile, fetch_text: bool, force: bool = False, buffer=None) -> tuple[str, int]:
@@ -114,11 +116,14 @@ def ingest_one(entry: list, profile, fetch_text: bool, force: bool = False, buff
 		wikitext = wiki.wikitext(index_title)
 		scan_pages = wiki.file_pages(filename)
 		level = ws.MIN_LEVEL.get(profile.wiki_quality or "Proofread", 3)
-		pages, proofread, seen = pages_of(wiki, index_title, level) if fetch_text else ([], False, 0)
+		pages, proofread, seen, seen_levels = (
+			pages_of(wiki, index_title, level) if fetch_text else ([], False, 0, {})
+		)
 	except ws.WikiError as e:
 		raise RuntimeError(str(e)) from e
+	levels = ws.levels_string(seen_levels, scan_pages or seen) if fetch_text else ""
 	digest = hashlib.sha1(  # noqa: S324 (a change detector, not a secret)
-		(wikitext + "|" + "|".join(f"{p['leaf']}:{p['text']}" for p in pages)).encode()
+		(wikitext + "|" + levels + "|" + "|".join(f"{p['leaf']}:{p['text']}" for p in pages)).encode()
 	).hexdigest()[:20]
 	signature = f"{digest}|{level}|{int(bool(fetch_text))}"
 	existing = frappe.db.get_value("RD Item", item_id, ["source_signature"], as_dict=True)
@@ -142,6 +147,7 @@ def ingest_one(entry: list, profile, fetch_text: bool, force: bool = False, buff
 			"remote_pdf": ws.file_url(site, filename),
 			"wiki_site": site,
 			"wiki_index": index_title,
+			"wiki_levels": levels,
 			"page_count": scan_pages or seen or record.get("page_count") or 0,
 			"has_page_text": bool(pages),
 			"has_fulltext": bool(pages),
@@ -183,7 +189,7 @@ def source_pages(item_id: str) -> list[dict]:
 		else ""
 	)
 	try:
-		pages, _proofread, _seen = pages_of(
+		pages, _proofread, _seen, _levels = pages_of(
 			ws.WikiClient(row.wiki_site), row.wiki_index, ws.MIN_LEVEL.get(quality or "Proofread", 3)
 		)
 	except ws.WikiError:
@@ -364,6 +370,8 @@ def send_plan(item: str, fill=0) -> dict:
 		out["pages"] = _plan_pages(row, client, acc, bool(cint(fill)))
 	except wm.WikimediaError as e:
 		frappe.throw(_("Wikisource did not answer as expected: {0}").format(str(e)[:300]))
+	for entry in out["pages"]:
+		entry["url"] = ws.index_url(row.wiki_site, entry["page"])  # the page itself, to look at or edit there
 	return out
 
 

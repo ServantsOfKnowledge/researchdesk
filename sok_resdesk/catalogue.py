@@ -109,6 +109,7 @@ def item_to_record(doc) -> dict:
 		"from_wikisource": doc.source == "Wikisource",
 		"wiki_site": doc.get("wiki_site") or "",
 		"wiki_index": doc.get("wiki_index") or "",
+		"wiki_levels": doc.get("wiki_levels") or "",
 		"modified": doc.modified,
 		"curated_collections": [r.collection for r in doc.get("curated_collections") or []],
 		"set_specs": [c for c in (doc.collections or "").splitlines() if c.strip()]
@@ -377,6 +378,7 @@ def upsert_item(
 		"remote_pdf",
 		"wiki_site",
 		"wiki_index",
+		"wiki_levels",
 	)
 	for field in simple:
 		if locked and field in DESCRIPTIVE:

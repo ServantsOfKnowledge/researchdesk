@@ -118,6 +118,7 @@
   "remote_pdf",
   "wiki_site",
   "wiki_index",
+  "wiki_levels",
   "column_break_l",
   "local_pdf",
   "local_thumb",
@@ -605,6 +606,15 @@
    "search_index": 1,
    "depends_on": "eval:doc.source=='Wikisource'",
    "description": "The book's Index page there (Index:Name.pdf); its scan is the file of that name."
+  },
+  {
+   "fieldname": "wiki_levels",
+   "fieldtype": "Small Text",
+   "label": "Wikisource Page Levels",
+   "read_only": 1,
+   "no_copy": 1,
+   "hidden": 1,
+   "description": "One character per scan page: its proofreading level on Wikisource (0 no text, 1 not proofread, 2 problematic, 3 proofread, 4 validated) or - when the page does not exist there."
   },
   {
    "fieldname": "column_break_l",
