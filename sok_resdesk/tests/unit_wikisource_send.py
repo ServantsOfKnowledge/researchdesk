@@ -75,3 +75,32 @@ def test_a_new_page_has_the_proofread_page_header_and_footer():
 	parts = ws.split_page(page)
 	assert parts and parts[1] == "ಪಠ್ಯ"
 	assert ws.parse_page(page) == {"quality": 1, "user": "Volunteer", "text": "ಪಠ್ಯ"}
+
+
+MARKED = "{{larger|Chapter One}}\nhe said the thing<ref>a note</ref>\nthe end of the line\n"
+
+
+def test_corrections_are_fitted_into_a_page_with_markup_and_the_markup_stays():
+	old = ws.plain(MARKED)
+	new = old.replace("the thing", "the truth")
+	merged = ws.merge_corrections(MARKED, old, new)
+	assert merged == "{{larger|Chapter One}}\nhe said the truth<ref>a note</ref>\nthe end of the line\n"
+	# a correction inside a template's text works as well
+	fixed = ws.merge_corrections(MARKED, old, old.replace("Chapter One", "Chapter Two"))
+	assert fixed.startswith("{{larger|Chapter Two}}") and "<ref>a note</ref>" in fixed
+
+
+def test_corrections_that_cannot_be_fitted_in_safely_are_refused():
+	old = ws.plain(MARKED)
+	# a line added, removed or the same line twice on the page: nothing is guessed
+	assert ws.merge_corrections(MARKED, old, old + "\nan extra line") is None
+	assert ws.merge_corrections(MARKED, old, "the end of the line") is None
+	twice = "{{larger|Chapter}}\nsame line\nsame line\n"
+	assert (
+		ws.merge_corrections(twice, ws.plain(twice), ws.plain(twice).replace("same line", "other", 1)) is None
+	)
+	# a line that is not in the wikitext as it is (it spans markup)
+	span = "he said '''the''' thing\n"
+	assert ws.merge_corrections(span, ws.plain(span), "he said the truth") is None
+	# nothing changed: the page is as it was
+	assert ws.merge_corrections(MARKED, old, old) == MARKED

@@ -241,11 +241,12 @@ class TestWikisourceSource(OpsTestCase):
 		)
 		return pagetext
 
-	def fake_wikimedia(self, page_user=None):
+	def fake_wikimedia(self, page_user=None, override=None):
 		"""Wikimedia as it answers edits and revision reads; `sent` collects the edits made."""
 		pages = {
 			p["title"]: p["revisions"][0]["slots"]["main"]["content"] for p in fx.PAGES["query"]["pages"]
 		}
+		pages.update(override or {})
 		for title, user in (page_user or {}).items():
 			pages[title] = pages[title].replace('user="Reader"', f'user="{user}"')
 		sent, revid = [], {"n": 100}
@@ -335,6 +336,32 @@ class TestWikisourceSource(OpsTestCase):
 		self.fake_wikimedia(page_user={"Page:Kanaka.pdf/2": "Volunteer"})
 		by_leaf = {p["leaf"]: p for p in wikisource.send_plan(ITEM)["pages"]}
 		self.assertIn("another person", by_leaf[1]["skip"])
+
+	def test_corrections_are_fitted_into_a_page_with_markup(self):
+		from sok_resdesk import pagetext, wikisource
+
+		self.send_setup()
+		marked = (
+			'<noinclude><pagequality level="1" user="Reader" /></noinclude>'
+			"{{larger|ocr text}}\nline two here<ref>n</ref><noinclude></noinclude>"
+		)
+		sent, _revid = self.fake_wikimedia(override={"Page:Kanaka.pdf/3": marked})
+		pagetext.save(ITEM, 2, "ocr text\nline two there", "Proofreading", "Proofread", reindex=False)
+		frappe.db.set_value(
+			"RD Page Text", {"item": ITEM, "leaf": 2, "is_current": 1}, "proofread_by", "Administrator"
+		)
+		by_leaf = {p["leaf"]: p for p in wikisource.send_plan(ITEM)["pages"]}
+		self.assertEqual((by_leaf[2]["kind"], by_leaf[2]["markup_kept"]), ("proofread", True))
+		out = wikisource.send_pages(ITEM, [{"leaf": 2, "revid": 100}])
+		self.assertEqual(out[0]["result"], "proofread")
+		self.assertIn("{{larger|ocr text}}\nline two there<ref>n</ref>", sent[0]["text"])
+		# a correction that cannot be fitted in (a line added) leaves the page alone
+		pagetext.save(ITEM, 2, "ocr text\nline two there\nnew", "Proofreading", "Proofread", reindex=False)
+		frappe.db.set_value(
+			"RD Page Text", {"item": ITEM, "leaf": 2, "is_current": 1}, "proofread_by", "Administrator"
+		)
+		by_leaf = {p["leaf"]: p for p in wikisource.send_plan(ITEM)["pages"]}
+		self.assertIn("could not be fitted", by_leaf[2]["skip"])
 
 	def test_pages_with_markup_or_already_proofread_there_are_never_overwritten(self):
 		from sok_resdesk import pagetext, wikisource

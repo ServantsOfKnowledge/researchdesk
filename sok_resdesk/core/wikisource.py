@@ -365,6 +365,28 @@ def new_page(text: str, level: int, user: str) -> str:
 	return f"{head}{text.strip()}<noinclude>\n\n\n</div></noinclude>"
 
 
+def merge_corrections(body: str, old_plain: str, new_text: str) -> str | None:
+	"""A page's wikitext `body` with a person's corrections applied, keeping its templates, notes and
+	formatting. `old_plain` is the plain text the person started from (`plain(body)`) and `new_text`
+	what they made of it. Only corrections that change a line for another line are applied, each to a
+	line of the plain text that is found exactly once in the wikitext; anything else (lines added,
+	removed or split, a line that sits across markup or twice on the page) returns None, and the
+	result must read exactly as `new_text` or None comes back: nothing is guessed."""
+	old = [x.rstrip() for x in (old_plain or "").strip().splitlines()]
+	new = [x.rstrip() for x in (new_text or "").strip().splitlines()]
+	out = body
+	for tag, i1, i2, j1, j2 in difflib.SequenceMatcher(None, old, new, autojunk=False).get_opcodes():
+		if tag == "equal":
+			continue
+		if tag != "replace" or i2 - i1 != j2 - j1:
+			return None
+		for was, now in zip(old[i1:i2], new[j1:j2], strict=True):
+			if len(was.strip()) < 3 or out.count(was) != 1:
+				return None
+			out = out.replace(was, now)
+	return out if same_text(plain(out), new_text) else None
+
+
 def build_page(head: str, text: str, foot: str, level: int, user: str) -> str:
 	"""The page with its quality set to `level` by `user` and `text` as its body."""
 	tag = f'<pagequality level="{int(level)}" user="{user}" />'
