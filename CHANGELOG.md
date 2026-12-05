@@ -5,6 +5,7 @@
 - **Links move to the menu.** *Browse collections*, *Browse the archives* and *Write to the library* leave the home page for a **Browse**
   drop-down in the top menu (added once on upgrade, only for what the library has; staff can edit it in Website Settings).
 - **The About me card is gone from the home page.** *About me* stays in the account menu.
+- **The Servants of Knowledge note fills the About page.** It is a full-width card with its text in two columns (one on a phone), not a half-width strip.
 
 ## 0.138.0 (2026-12-04): A tidier home page and About me form
 
