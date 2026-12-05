@@ -45,6 +45,7 @@
 	border: 1px solid var(--rd-border); border-radius: 8px; background: var(--rd-bg); color: inherit;
 }
 .rd-search__input:focus { outline: 2px solid var(--rd-accent); outline-offset: 1px; }
+.rd-search__icon { display: none; }
 .rd-modes { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; margin-top: 10px; }
 .rd-modes label { display: flex; gap: 6px; align-items: center; margin: 0; cursor: pointer; }
 .rd-count { margin-left: auto; }
@@ -299,7 +300,10 @@
 @media (max-width: 700px) {
 	.navbar .rd-brand__name, .navbar .rd-langs { display: none; }
 	.rd-search__input { flex: 1; min-width: 0; }
-	.rd-ime__btn:not([aria-pressed="true"]):not(.is-on) ~ * { display: none; }
+	.rd-ime { display: none; } /* typing in another language is for a keyboard (Ctrl+M) */
+	.rd-search__btn { padding: 0 14px; }
+	.rd-search__icon { display: block; }
+	.rd-search__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 	.rd-modes { gap: 8px 16px; }
 	.rd-modes .rd-count { display: none; }
 	.rd-searchopts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }

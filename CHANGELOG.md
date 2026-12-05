@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.143.0 (2026-12-05): The phone's search box works again
+
+- **Search is an icon on a phone.** The **Search** button is a magnifying glass there (its name is still read out), so the box has the room.
+- **No "Type in…" helper on a phone.** It squeezed the search box to a sliver; it stays on a keyboard, where Ctrl+M turns it on.
+
 ## 0.142.0 (2026-12-05): A tighter home page on a phone
 
 - **Search on fewer lines.** On a phone the search box and **Search** button share a row; *Match* and *Search in* sit side by side with their
