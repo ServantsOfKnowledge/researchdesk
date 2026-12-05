@@ -6,12 +6,12 @@
 			<button class="rd-btn rd-btn--primary" type="submit">{{ _("Search") }}</button>
 		</form>
 
-		<div class="rd-modes" role="radiogroup" aria-label="{{ _('Search mode') }}">
-			<label><input type="radio" name="rd-mode" value="books" checked> {{ _("Books") }}</label>
-			<label><input type="radio" name="rd-mode" value="pages"> {{ _("Inside the text") }}</label>
-			<span class="rd-muted rd-count">{{ frappe.format(item_count, {"fieldtype": "Int"}) }} {{ _("books in the catalogue") }}</span>
-		</div>
-		<div class="rd-searchopts">
+		<div class="rd-modes">
+			<div class="rd-modes__radios" role="radiogroup" aria-label="{{ _('Search mode') }}">
+				<label><input type="radio" name="rd-mode" value="books" checked> {{ _("Books") }}</label>
+				<label><input type="radio" name="rd-mode" value="pages"> {{ _("Inside the text") }}</label>
+			</div>
+			<div class="rd-searchopts">
 			<label>{{ _("Match") }}
 				<select id="rd-match">
 					<option value="">{{ _("Similar words") }}</option>
@@ -29,4 +29,6 @@
 					<option value="description">{{ _("Description") }}</option>
 				</select>
 			</label>
+			</div>
+			<span class="rd-muted rd-count">{{ frappe.format(item_count, {"fieldtype": "Int"}) }} {{ _("books in the catalogue") }}</span>
 		</div>

@@ -48,7 +48,8 @@
 .rd-related__thumb { display: block; background: var(--rd-soft); border-radius: 4px; min-height: 72px; }
 .rd-related__thumb img { display: block; width: 56px; height: auto; border-radius: 4px; }
 .rd-related__book a { overflow-wrap: anywhere; }
-.rd-searchopts { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; margin-top: 10px; }
+.rd-modes__radios { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
+.rd-searchopts { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
 .rd-searchopts label { display: flex; gap: 8px; align-items: center; margin: 0; }
 .rd-searchopts select {
 	min-height: 44px; padding: 6px 10px; border: 1px solid var(--rd-border); border-radius: 8px;

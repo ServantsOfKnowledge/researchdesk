@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.140.0 (2026-12-05): Search options on one line
+
+- **Search options on one line.** *Match* and *Search in* sit beside *Books* and *Inside the text* under the search box, not on a line of their own.
+
 ## 0.139.0 (2026-12-05): A lighter home page
 
 - **Links move to the menu.** *Browse collections*, *Browse the archives* and *Write to the library* leave the home page for a **Browse**
