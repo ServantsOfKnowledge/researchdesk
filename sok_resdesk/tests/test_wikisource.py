@@ -52,6 +52,8 @@ class TestWikisourceSource(OpsTestCase):
 	def wiki(self):
 		"""The wiki answering what a book needs, whichever way it is asked."""
 
+		outer = self
+
 		class Answers(Session):
 			def get(this, url, params=None, timeout=None):
 				this.asked.append(params)
@@ -62,6 +64,8 @@ class TestWikisourceSource(OpsTestCase):
 					return Resp(fx.FILEINFO)
 				if params.get("generator") == "allpages":
 					return Resp(fx.PAGES)
+				if params.get("list") == "recentchanges":
+					return Resp({"query": {"recentchanges": outer.changes}})
 				return Resp(fx.INDEX_API)
 
 		return ws.WikiClient("kn.wikisource.org", delay=0, session=Answers())
@@ -108,6 +112,49 @@ class TestWikisourceSource(OpsTestCase):
 			frappe.get_doc("RD Item", ITEM).wiki_levels.count("-"),
 			0 if book.page_count <= 4 else book.page_count - 4,
 		)
+
+	def test_a_later_run_reads_only_the_books_that_changed_and_tells_proofreaders(self):
+		from datetime import datetime, timedelta
+
+		from sok_resdesk import pagetext, wikisource
+
+		self.run_profile()
+		self.addCleanup(lambda: frappe.db.delete("RD Page Text", {"item": ITEM}))
+		self.addCleanup(lambda: frappe.db.delete("Notification Log", {"document_name": ITEM}))
+		pagetext.save(ITEM, 1, "my words", "Proofreading", "Proofread", reindex=False)
+		frappe.db.set_value(
+			"RD Page Text", {"item": ITEM, "leaf": 1, "is_current": 1}, "proofread_by", "Administrator"
+		)
+		frappe.db.set_value(
+			"RD Ingest Profile",
+			self.profile.name,
+			{"wiki_incremental": 1, "wiki_synced_until": datetime.utcnow() - timedelta(days=1)},
+		)
+		profile = frappe.get_doc("RD Ingest Profile", self.profile.name)
+		log = []
+		self.changes = [{"title": "Page:Other.pdf/2", "ns": 250, "user": "X", "timestamp": "t"}]
+		with mock.patch("sok_resdesk.wikisource.client", side_effect=lambda p: self.wiki()):
+			self.assertEqual(wikisource.plan("run", profile, 0, log.append), [])  # not this book
+			self.assertFalse(frappe.db.exists("Notification Log", {"document_name": ITEM}))
+			self.changes = [{"title": "Page:Kanaka.pdf/2", "ns": 250, "user": "Someone", "timestamp": "t"}]
+			profile.reload()
+			frappe.db.set_value(
+				"RD Ingest Profile", profile.name, "wiki_synced_until", datetime.utcnow() - timedelta(days=1)
+			)
+			profile.reload()
+			out = wikisource.plan("run", profile, 0, log.append)
+		self.assertEqual([t for _id, t in out], ["Index:Kanaka.pdf"])
+		self.assertTrue(
+			frappe.db.exists("Notification Log", {"document_name": ITEM, "for_user": "Administrator"})
+		)
+		# a long gap, or no earlier run, reads everything
+		frappe.db.set_value(
+			"RD Ingest Profile", profile.name, "wiki_synced_until", datetime.utcnow() - timedelta(days=60)
+		)
+		profile.reload()
+		self.changes = []
+		with mock.patch("sok_resdesk.wikisource.client", side_effect=lambda p: self.wiki()):
+			self.assertEqual(len(wikisource.plan("run", profile, 0, log.append)), 1)
 
 	def test_the_pages_taken_follow_the_level(self):
 		frappe.db.set_value("RD Ingest Profile", self.profile.name, "wiki_quality", "Any text")

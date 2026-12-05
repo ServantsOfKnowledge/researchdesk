@@ -139,3 +139,32 @@ def test_every_index_page_of_a_wikisource_is_listed_across_batches():
 	}
 	last = {"query": {"allpages": [{"title": "Index:C.djvu"}]}}
 	assert list(client(first, last).all_indexes()) == ["Index:A.pdf", "Index:B.pdf", "Index:C.djvu"]
+
+
+def test_recent_changes_become_changes_by_book_in_the_wikis_own_namespaces():
+	first = {
+		"query": {
+			"recentchanges": [
+				{"title": "ಪುಟ:Kanaka.pdf/3", "ns": 250, "user": "A", "timestamp": "t1"},
+				{"title": "ಸೂಚಿ:Kanaka.pdf", "ns": 252, "user": "B", "timestamp": "t2"},
+			]
+		},
+		"continue": {"rccontinue": "x", "continue": "-||"},
+	}
+	last = {
+		"query": {
+			"recentchanges": [
+				{"title": "ಪುಟ:Odd.pdf/note", "ns": 250, "user": "C"},
+				{"title": "ಮುಖ್ಯ", "ns": 0, "user": "D"},
+				{"title": "ಪುಟ:Other.djvu/12", "ns": 250, "user": "E", "timestamp": "t3"},
+			]
+		}
+	}
+	changes = ws.changes_by_book(client(first, last).recent_changes("2026-12-01T00:00:00Z"))
+	assert changes == {
+		"Kanaka.pdf": [
+			{"leaf": 2, "user": "A", "timestamp": "t1"},
+			{"leaf": None, "user": "B", "timestamp": "t2"},
+		],
+		"Other.djvu": [{"leaf": 11, "user": "E", "timestamp": "t3"}],
+	}

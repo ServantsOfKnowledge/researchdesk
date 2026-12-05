@@ -19,6 +19,7 @@ Desk → Ingest Profiles → New, **Source: Wikisource**:
 | **Category of Index Pages** | a category whose Index pages are the books (`Category:Books`) |
 | **Index Pages** | Index pages to take, one per line (`Index:Name.pdf`; the `Index:` can be left out). Used with, or instead of, a category |
 | **Every Index Page on This Wikisource** | tick to bring in every book on this Wikisource, for example all Kannada books on `kn.wikisource.org`; use *Max Items* to try a few first. A big Wikisource (English has tens of thousands) takes a long time and a lot of room: start small |
+| **Read Only Books Changed Since the Last Run** | tick for a library that keeps a Wikisource in step: a later run asks Wikisource what changed since the last one and reads only those books, plus any new book. A first run, or a gap of over about three weeks (Wikisource keeps its list of recent changes for about a month), reads everything |
 | **Pages to Take** | which pages' text comes in: *Any text* (every page that has text), *Proofread* (a person has checked it; the default) or *Validated* (checked by a second person too) |
 
 **Check Wikisource** says how many Index pages it finds and shows the first book's details before
@@ -42,6 +43,19 @@ pages in the background, like any other run.
 A run reads each book again (the wiki's pages are fetched in bulk); a book whose text and Index
 page have not changed is left as it is. **Refresh** on a book (or *Refresh Items Already in
 Catalogue* on the profile) reads it again regardless.
+
+## Keeping in step
+
+With **Read Only Books Changed Since the Last Run** ticked, each run reads just the books whose Index
+page or Pages were edited on Wikisource since the last run, and any book not yet here, so a whole
+language can be kept current in minutes instead of a full re-read. The run's log says how many books
+changed.
+
+Anyone who proofread or validated a page here that someone *else* has since changed on Wikisource gets
+a Desk alert naming the book and its pages, to refresh the book and look before sending theirs: a
+page edited there since is never overwritten from here (Send to Wikisource names the revision it
+reviewed, so the wiki itself refuses a stale edit). Their own edits there, from sending the page back,
+do not raise the alert.
 
 ## Find the books that need proofreading
 

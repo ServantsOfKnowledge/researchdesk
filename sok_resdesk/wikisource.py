@@ -83,6 +83,94 @@ def check(profile: str) -> dict:
 	return {"books": len(titles), "sample": sample}
 
 
+SYNC_DAYS = 25  # the wiki keeps recent changes for about a month: a longer gap reads everything
+
+
+def _only_changed(profile, titles: list[str], log) -> list[str]:
+	"""With *Read Only Books Changed Since the Last Run*: the books whose Index or Pages changed on the
+	wiki since the last run, and any not yet in the catalogue; everything when the last run is too
+	long ago or there was none. Also tells proofreaders their pages changed there."""
+	from datetime import UTC, datetime, timedelta
+
+	now = datetime.now(UTC).replace(tzinfo=None)
+	since = profile.get("wiki_synced_until")
+	since = frappe.utils.get_datetime(since) if since else None
+	# changes made while this run lists the books are caught by the next one
+	frappe.db.set_value(
+		"RD Ingest Profile",
+		profile.name,
+		"wiki_synced_until",
+		now - timedelta(minutes=5),
+		update_modified=False,
+	)
+	if not since or now - since > timedelta(days=SYNC_DAYS):
+		log("No recent enough earlier run: reading every book")
+		return titles
+	wiki = client(profile)
+	index_ns, page_ns = wiki.namespaces()
+	changes = ws.changes_by_book(
+		wiki.recent_changes(since.strftime("%Y-%m-%dT%H:%M:%SZ"), index_ns, page_ns), index_ns, page_ns
+	)
+	keep = [
+		t
+		for t in titles
+		if ws.filename_of(t) in changes
+		or not frappe.db.exists("RD Item", ws.item_id_for(profile.wiki_site, t))
+	]
+	log(
+		f"{len(changes):,} books changed on {profile.wiki_site} since {since:%Y-%m-%d %H:%M} UTC; reading {len(keep):,}"
+	)
+	_tell_proofreaders(profile.wiki_site, changes)
+	return keep
+
+
+def _tell_proofreaders(site: str, changes: dict) -> None:
+	"""A Desk alert to each person who proofread or validated a page here that someone else has since
+	changed on the wiki (their own edits there, sending it back, do not count)."""
+	from sok_resdesk import pagetext
+
+	for name, rows in changes.items():
+		item_id = ws.item_id_for(site, f"Index:{name}")
+		if not frappe.db.exists("RD Item", item_id):
+			continue
+		by_leaf: dict = {}
+		for r in rows:
+			if r["leaf"] is not None:
+				by_leaf.setdefault(r["leaf"], []).append(r["user"])
+		if not by_leaf:
+			continue
+		current = pagetext.current(item_id)
+		per_user: dict = {}
+		for leaf, editors in by_leaf.items():
+			v = current.get(leaf)
+			if not v:
+				continue
+			who = frappe.db.get_value(pagetext.DT, v.name, ["proofread_by", "validated_by"], as_dict=True)
+			for user in {who.proofread_by, who.validated_by} - {None, ""}:
+				theirs = frappe.db.get_value("RD Wikimedia Account", user, "wikimedia_user")
+				if all(e == theirs for e in editors):
+					continue
+				per_user.setdefault(user, set()).add(leaf + 1)
+		title = frappe.db.get_value("RD Item", item_id, "title") or name
+		for user, pages in per_user.items():
+			listed = ", ".join(str(n) for n in sorted(pages)[:12]) + ("…" if len(pages) > 12 else "")
+			try:
+				frappe.get_doc(
+					{
+						"doctype": "Notification Log",
+						"for_user": user,
+						"type": "Alert",
+						"document_type": "RD Item",
+						"document_name": item_id,
+						"subject": _(
+							"{0}: pages {1} changed on {2} after you proofread them here. Refresh the book and look before sending."
+						).format(title, listed, site),
+					}
+				).insert(ignore_permissions=True)
+			except Exception:
+				frappe.log_error("Research Desk: Wikisource change notification not sent")
+
+
 def plan(run_name: str, profile, limit: int, log) -> list[list]:
 	"""The books to do: [[item_id, Index title], …] for the batches."""
 	log(
@@ -91,6 +179,8 @@ def plan(run_name: str, profile, limit: int, log) -> list[list]:
 		+ (f" in {profile.wiki_category}" if profile.wiki_category else "")
 	)
 	titles = index_titles(profile, limit)
+	if cint(profile.get("wiki_incremental")):
+		titles = _only_changed(profile, titles, log)
 	log(f"{len(titles):,} books to catalogue")
 	return [[ws.item_id_for(profile.wiki_site, t), t] for t in titles]
 

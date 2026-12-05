@@ -38,6 +38,8 @@
   "wiki_category",
   "wiki_indexes",
   "wiki_all",
+  "wiki_incremental",
+  "wiki_synced_until",
   "wiki_quality",
   "column_break_1",
   "max_items",
@@ -259,6 +261,21 @@
    "label": "Every Index Page on This Wikisource",
    "depends_on": "eval:doc.source=='Wikisource'",
    "description": "Bring in every book on this Wikisource (all its Index pages), for example every Kannada book on kn.wikisource.org. Use Max Items to try a few first."
+  },
+  {
+   "fieldname": "wiki_incremental",
+   "fieldtype": "Check",
+   "label": "Read Only Books Changed Since the Last Run",
+   "depends_on": "eval:doc.source=='Wikisource'",
+   "description": "A later run reads only the books whose Index or Pages changed on Wikisource since the last one (and any new book), using Wikisource's list of recent changes, which it keeps for about a month. A longer gap, or a first run, reads everything. People who proofread a page here are told when it changed there."
+  },
+  {
+   "fieldname": "wiki_synced_until",
+   "fieldtype": "Datetime",
+   "label": "Wikisource Read Up To",
+   "read_only": 1,
+   "no_copy": 1,
+   "depends_on": "eval:doc.source=='Wikisource' && doc.wiki_incremental"
   },
   {
    "fieldname": "wiki_quality",
