@@ -221,7 +221,9 @@ def _my_book(item: str):
 	from sok_resdesk import wikimedia
 
 	frappe.only_for(wikimedia.WORKERS)
-	row = frappe.db.get_value("RD Item", item, ["wiki_site", "wiki_index", "item_id"], as_dict=True)
+	row = frappe.db.get_value(
+		"RD Item", item, ["wiki_site", "wiki_index", "item_id", "page_count"], as_dict=True
+	)
 	if not row or not row.wiki_site or not row.wiki_index:
 		frappe.throw(_("This book does not come from a Wikisource."))
 	return row
@@ -238,9 +240,12 @@ def send_licence_problem() -> str:
 	)
 
 
-def _plan_pages(row, client, me: str) -> list[dict]:
+def _plan_pages(row, client, me: str, fill: bool = False) -> list[dict]:
 	"""What this person could send for the book, checked against the pages as they are on the wiki now.
-	Only the person's own work: a page they proofread (to *proofread*) or validated (to *validated*)."""
+	Only the person's own work: a page they proofread (to *proofread*) or validated (to *validated*).
+	With `fill`, also the book's text for pages that are empty or missing on the wiki (to *not proofread*,
+	or *proofread* when this person proofread it here): the way a book taken from Wikisource, completed
+	here with OCR, goes back."""
 	from sok_resdesk import pagetext
 
 	mine = {
@@ -249,11 +254,41 @@ def _plan_pages(row, client, me: str) -> list[dict]:
 		if v.status in pagetext.HUMAN
 		and frappe.db.get_value(pagetext.DT, v.name, ["proofread_by", "validated_by"])
 	}
-	if not mine:
+	current = pagetext.current(row.item_id)
+	fillable = (
+		{
+			leaf: v
+			for leaf, v in current.items()
+			if leaf not in mine
+			and (v.text or "").strip()
+			and (not row.page_count or leaf < cint(row.page_count))
+		}
+		if fill
+		else {}
+	)
+	if not mine and not fillable:
 		return []
-	titles = {leaf: _page_title(row.wiki_index, leaf, "Page") for leaf in mine}
+	titles = {leaf: _page_title(row.wiki_index, leaf, "Page") for leaf in {*mine, *fillable}}
 	live = ws.revisions(client, list(titles.values()))
 	out = []
+	for leaf in sorted(fillable):
+		v, title = fillable[leaf], titles[leaf]
+		entry = {"leaf": leaf, "page": title, "label": v.page_label or str(leaf + 1), "kind": "", "skip": ""}
+		out.append(entry)
+		by_me = frappe.db.get_value(pagetext.DT, v.name, "proofread_by") == frappe.session.user
+		level = 3 if v.status in pagetext.HUMAN and by_me else 1
+		page = live.get(title)
+		if not page:
+			entry.update({"kind": "create", "revid": 0, "from_level": 0, "to_level": level})
+		elif ws.parse_page(page["content"])["text"].strip():
+			entry["skip"] = _("It already has text on Wikisource; that is not overwritten from here.")
+			continue
+		elif not ws.split_page(page["content"]):
+			entry["skip"] = _("The page has an unusual layout, so it is left alone.")
+			continue
+		else:
+			entry.update({"kind": "fill", "revid": page["revid"], "from_level": 0, "to_level": level})
+		entry["diff"] = ws.diff_lines("", v.text)
 	for leaf in sorted(mine):
 		v, title = mine[leaf], titles[leaf]
 		entry = {"leaf": leaf, "page": title, "label": v.page_label or str(leaf + 1), "kind": "", "skip": ""}
@@ -306,8 +341,9 @@ def _plan_pages(row, client, me: str) -> list[dict]:
 
 @frappe.whitelist()
 @features.needs("repositories")
-def send_plan(item: str) -> dict:
-	"""Item → Send to Wikisource: what this person's own corrections would change there."""
+def send_plan(item: str, fill=0) -> dict:
+	"""Item → Send to Wikisource: what this person's own corrections would change there (and, with
+	`fill`, the book's text for pages still empty or missing there)."""
 	from sok_resdesk import wikimedia
 	from sok_resdesk.core import wikimedia as wm
 
@@ -325,7 +361,7 @@ def send_plan(item: str) -> dict:
 		return out
 	client = wm.WikimediaClient.for_site(row.wiki_site, wikimedia.need_account())
 	try:
-		out["pages"] = _plan_pages(row, client, acc)
+		out["pages"] = _plan_pages(row, client, acc, bool(cint(fill)))
 	except wm.WikimediaError as e:
 		frappe.throw(_("Wikisource did not answer as expected: {0}").format(str(e)[:300]))
 	return out
@@ -333,7 +369,7 @@ def send_plan(item: str) -> dict:
 
 @frappe.whitelist(methods=["POST"])
 @features.needs("repositories")
-def send_pages(item: str, pages) -> list[dict]:
+def send_pages(item: str, pages, fill=0) -> list[dict]:
 	"""Send the reviewed pages: [{"leaf", "revid"}, …] (the revision each was reviewed against).
 	A page changed on Wikisource since the review is not sent: the edit names the revision it is
 	based on, so the wiki itself refuses it. Returns what happened to each."""
@@ -351,7 +387,7 @@ def send_pages(item: str, pages) -> list[dict]:
 		frappe.throw(_("Choose between 1 and {0} pages to send at a time.").format(SEND_MAX))
 	me = frappe.db.get_value(wikimedia.DOCTYPE, frappe.session.user, "wikimedia_user")
 	client = wm.WikimediaClient.for_site(row.wiki_site, wikimedia.need_account())
-	plan = {p["leaf"]: p for p in _plan_pages(row, client, me)}
+	plan = {p["leaf"]: p for p in _plan_pages(row, client, me, bool(cint(fill)))}
 	results = []
 	for n, a in enumerate(asked):
 		leaf = cint(a.get("leaf"))
@@ -364,28 +400,40 @@ def send_pages(item: str, pages) -> list[dict]:
 		if cint(a.get("revid")) != cint(entry["revid"]):
 			res["result"] = _("Skipped: it changed on Wikisource after you reviewed it. Review it again.")
 			continue
-		page = ws.revisions(client, [entry["page"]])[entry["page"]]
-		head, body, foot = ws.split_page(page["content"])
 		mine = frappe.db.get_value(
 			"RD Page Text", {"item": row.item_id, "leaf": leaf, "is_current": 1}, "text"
 		)
-		# unchanged text keeps the page's own markup; a corrected one (checked as plain) replaces it
-		text = body if ws.same_text(mine, ws.plain(body)) else mine
-		new = ws.build_page(head, text, foot, entry["to_level"], me)
+		if entry["kind"] == "create":
+			new, base = ws.new_page(mine, entry["to_level"], me), {"createonly": 1}
+		else:
+			page = ws.revisions(client, [entry["page"]])[entry["page"]]
+			head, body, foot = ws.split_page(page["content"])
+			# unchanged text keeps the page's own markup; a corrected one (checked as plain) replaces it
+			text = body if ws.same_text(mine, ws.plain(body)) else mine
+			new = ws.build_page(head, text, foot, entry["to_level"], me)
+			base = {"baserevid": entry["revid"], "nocreate": 1}
 		if n:
 			time.sleep(SEND_PAUSE)
+		done = {"validated": "validated", "create": "created", "fill": "filled"}.get(
+			entry["kind"], "proofread"
+		)
 		try:
 			client.post(
 				action="edit",
 				title=entry["page"],
 				text=new,
-				baserevid=entry["revid"],
-				nocreate=1,
-				summary=("Validated" if entry["kind"] == "validated" else "Proofread")
+				summary=(
+					"Validated"
+					if done == "validated"
+					else "Text added (OCR, not yet proofread)"
+					if entry["kind"] in ("create", "fill") and entry["to_level"] == 1
+					else "Proofread"
+				)
 				+ " with SOK Research Desk",
 				token=client.csrf(),
+				**base,
 			)
-			res["result"] = "validated" if entry["kind"] == "validated" else "proofread"
+			res["result"] = done
 		except wm.WikimediaError as e:
 			res["result"] = (
 				_("Not sent: it changed on Wikisource meanwhile.")
@@ -393,7 +441,7 @@ def send_pages(item: str, pages) -> list[dict]:
 				else _("Not sent: {0}").format(str(e)[:200])
 			)
 	wikimedia.touch(frappe.session.user)
-	sent = [r for r in results if r["result"] in ("proofread", "validated")]
+	sent = [r for r in results if r["result"] in ("proofread", "validated", "created", "filled")]
 	if sent:
 		frappe.get_doc("RD Item", item).add_comment(
 			"Info",

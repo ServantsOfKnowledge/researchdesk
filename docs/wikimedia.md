@@ -40,10 +40,16 @@ they are on the wiki now and shows you, page by page, what would change, before 
   *validated* (level 4), text untouched. Wikisource wants a different validator than the
   proofreader, so a page you proofread there yourself is left for someone else.
 
+- on request (**Also add this book's text to pages that are empty or missing on Wikisource**), the
+  book's text for a page that is **blank** or **does not exist** there: the page is created or filled
+  as *not proofread* (level 1), the way OCR text is usually added for volunteers to proofread, or as
+  *proofread* (level 3) when you proofread it here yourself. A page that already has text there is
+  never touched this way.
+
 Only your own work is ever sent, under your own account. Never sent: a page already validated
 there; a page proofread there that you changed (what is on the wiki is not overwritten from here:
 correct it there); a page whose wikitext has templates, links or notes that plain text would lose;
-a page that does not exist on the wiki (pages are not created from here). Each edit names the
+a page that does not exist on the wiki, unless you asked to add the book's text (above). Each edit names the
 revision you reviewed, so a page someone changed meanwhile is refused by the wiki itself and
 reported, not overwritten. At most 25 pages go at a time, one by one.
 

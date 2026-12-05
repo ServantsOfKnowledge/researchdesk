@@ -42,12 +42,23 @@ A run reads each book again (the wiki's pages are fetched in bulk); a book whose
 page have not changed is left as it is. **Refresh** on a book (or *Refresh Items Already in
 Catalogue* on the profile) reads it again regardless.
 
+## Complete a book, then give it back
+
+A book taken from Wikisource often has gaps: pages with no text there, or text nobody has checked.
+Fill them here (read with OCR, then proofread in Research Desk), and send the result back with
+**Actions → Send to Wikisource**: see [Wikimedia](wikimedia.md#send-your-corrections-back-to-wikisource).
+Pages that are empty or missing there can be created or filled with the book's text as *not
+proofread*, for volunteers to check, and pages you proofread go back as *proofread*.
+
 ## Good to know
 
 - Pages that are not on Wikisource yet (not created, or blank) have no text here; the page image
   still shows. A book is catalogued with the number of pages its scan has.
-- This is Wikisource's own transcription: corrections made here (proofreading in Research Desk)
-  stay here and are not sent back to Wikisource. Re-reading a book from Wikisource does not undo
-  a correction made here: corrected pages are laid over the source text, as for any book.
+- This is Wikisource's own transcription. Corrections made here (proofreading in Research Desk)
+  stay here until someone sends them: **Actions → Send to Wikisource** shows what your own
+  corrections would change, page by page, and sends the ones you approve under your own Wikimedia
+  account ([Wikimedia](wikimedia.md#send-your-corrections-back-to-wikisource)). Re-reading a book
+  from Wikisource does not undo a correction made here: corrected pages are laid over the source
+  text, as for any book.
 - Requests are polite: one at a time, with a pause, and a User-Agent that names Research Desk.
 - Switched off with *Books from repositories* in [Settings → Features](staff-guide.md#features-and-your-institution).
