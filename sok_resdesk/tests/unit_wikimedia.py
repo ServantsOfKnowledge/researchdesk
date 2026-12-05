@@ -126,3 +126,36 @@ def test_wikidata_refuses_an_anonymous_token():
 	c = wikidata("t" * 30, {"query": {"userinfo": {"id": 0, "name": "1.2.3.4", "anon": True}}})
 	with pytest.raises(push.PushError, match="reconnect"):
 		c.login()
+
+
+def test_a_big_file_goes_up_in_pieces_then_is_published_from_the_stash(tmp_path):
+	path = tmp_path / "book.pdf"
+	path.write_bytes(b"x" * 25)
+	token = {"query": {"tokens": {"csrftoken": "t+\\"}}}
+	session = Session(
+		token,
+		{"upload": {"result": "Continue", "filekey": "k1", "offset": 10}},
+		{"upload": {"result": "Continue", "filekey": "k1", "offset": 20}},
+		{"upload": {"result": "Success", "filekey": "k1"}},  # the last piece
+		{"upload": {"result": "Success", "filename": "Book.pdf"}},  # published from the stash
+	)
+	c = wm.WikimediaClient("https://commons.wikimedia.org/w/api.php", "tok", session=session)
+	assert c.upload_chunked("Book.pdf", str(path), "text", "why", chunk=10)["filename"] == "Book.pdf"
+	posts = [d for kind, d in session.asked if kind == "POST"]
+	assert [(p.get("offset"), p.get("filekey")) for p in posts[:3]] == [(0, None), (10, "k1"), (20, "k1")]
+	assert all(p["stash"] == 1 and p["filesize"] == 25 for p in posts[:3])
+	assert (posts[3]["action"], posts[3]["filekey"], posts[3]["text"]) == ("upload", "k1", "text")
+
+
+def test_a_warning_when_publishing_the_stash_is_refused(tmp_path):
+	path = tmp_path / "book.pdf"
+	path.write_bytes(b"x" * 5)
+	token = {"query": {"tokens": {"csrftoken": "t+\\"}}}
+	session = Session(
+		token,
+		{"upload": {"result": "Success", "filekey": "k1"}},
+		{"upload": {"result": "Warning", "warnings": {"duplicate": ["Other.pdf"]}}},
+	)
+	c = wm.WikimediaClient("https://commons.wikimedia.org/w/api.php", "tok", session=session)
+	with pytest.raises(wm.WikimediaError, match="duplicate"):
+		c.upload_chunked("Book.pdf", str(path), "text", "why", chunk=10)

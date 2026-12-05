@@ -86,6 +86,7 @@ researchdesk/
     ├── pdfs.py             pages of books not on archive.org drawn as images, OCR of scans, leaf images
     ├── wikimedia.py        each person's own Wikimedia account (OAuth 2.0 token, encrypted)
     ├── wikisource.py       Wikisource as a source, and sending proofread pages back
+    ├── wikisource_start.py Starting a book on Wikisource: its PDF to Commons and its Index page
     ├── commons.py          sending a photograph to Wikimedia Commons (review, licence check, depicts)
     ├── calibre_export.py   exporting a collection as a Calibre library
     ├── deposit.py          repository deposit: people give their work, a reviewer accepts it

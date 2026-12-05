@@ -44,8 +44,11 @@ frappe.ui.form.on("RD Item", {
 			frm.add_custom_button(__("Read the Contents"), () => read_contents(frm), __("Actions"));
 			frm.add_custom_button(__("Read Details From the Title Pages"), () => read_front_details(frm), __("Actions"));
 		}
-		if (frm.doc.source === "Wikisource" && frm.doc.wiki_index) {
-			wikisource_progress(frm);
+		if (!frm.is_new() && !frm.doc.wiki_index && frm.doc.item_type !== "Photograph" && frappe.user.has_role(["System Manager", "ResDesk Manager", "ResDesk Cataloguer"])) {
+			frm.add_custom_button(__("Start on Wikisource"), () => start_on_wikisource(frm), __("Actions"));
+		}
+		if (frm.doc.wiki_index) {
+			if (frm.doc.source === "Wikisource") wikisource_progress(frm);
 			frm.add_custom_button(__("Send to Wikisource"), () => send_to_wikisource(frm), __("Actions"));
 		}
 		if (frm.doc.item_type === "Photograph" && !frm.doc.commons_file && frappe.user.has_role(["System Manager", "ResDesk Manager", "ResDesk Cataloguer", "ResDesk Proofreader"])) {
@@ -339,6 +342,60 @@ function send_to_wikisource(frm, fill) {
 			d.hide();
 			send_to_wikisource(frm, true);
 		});
+	});
+}
+
+// Give the book's scan to Commons and make its Index page on a Wikisource, as me, after seeing exactly what goes.
+function start_on_wikisource(frm) {
+	const esc = frappe.utils.escape_html;
+	const ask = (d) => ({ item: frm.doc.name, site: d ? d.get_value("site") : "kn.wikisource.org", filename: d ? d.get_value("filename") : "", description: d ? d.get_value("description") : "", categories: d ? d.get_value("categories") : "" });
+	const show = (d, p) => {
+		const warn = [];
+		if (p.problem) warn.push(esc(p.problem));
+		if (p.duplicate && p.duplicate.length) warn.push(__("Commons already has this file as {0}.", [p.duplicate.map(esc).join(", ")]));
+		if (p.name_taken) warn.push(__("A file with this name already exists on Commons: choose another."));
+		if (p.index_taken) warn.push(__("{0} already exists on {1}: choose another file name.", [esc(p.index_title), esc(p.site)]));
+		if (p.missing_categories && p.missing_categories.length) warn.push(__("These categories do not exist on Commons: {0}.", [p.missing_categories.map(esc).join(", ")]));
+		d.get_field("review").$wrapper.html(
+			(warn.length ? `<div class="alert alert-warning">${warn.map((w) => `<div>${w}</div>`).join("")}</div>` : "") +
+				`<p class="text-muted">${__("Licence")}: <b>${esc(p.licence || "—")}</b> · ${__("Author")}: <b>${esc(p.author || "—")}</b> · ${__("Size")}: ${Math.round((p.size / 1048576) * 10) / 10} MB</p>` +
+				(p.wikitext ? `<details><summary>${__("The file's description page on Commons")}</summary><pre style="max-height:14em;overflow:auto;font-size:12px">${esc(p.wikitext)}</pre></details>` : "") +
+				(p.index_wikitext ? `<details open><summary>${__("The Index page on {0}: {1}", [esc(p.site), esc(p.index_title)])}</summary><pre style="max-height:14em;overflow:auto;font-size:12px">${esc(p.index_wikitext)}</pre></details>` : "")
+		);
+		d.set_df_property("confirmed", "hidden", p.problem ? 1 : 0);
+	};
+	frappe.call({ method: "sok_resdesk.wikisource_start.plan", args: ask(null), freeze: true, freeze_message: __("Checking with Wikimedia…") }).then((r) => {
+		const p = r.message;
+		const d = new frappe.ui.Dialog({
+			title: __("Start this book on Wikisource as {0}", [p.account || __("…")]),
+			size: "large",
+			fields: [
+				{ fieldname: "site", fieldtype: "Data", label: __("Wikisource"), default: p.site, description: __("For example kn.wikisource.org (Kannada), sa.wikisource.org, hi.wikisource.org.") },
+				{ fieldname: "filename", fieldtype: "Data", label: __("File name on Commons"), default: p.filename, description: __("The scan's permanent name; the Index page takes it too.") },
+				{ fieldname: "description", fieldtype: "Small Text", label: __("Description"), default: p.description },
+				{ fieldname: "categories", fieldtype: "Small Text", label: __("Commons categories"), default: (p.categories || []).join("\n"), description: __("One per line; each must already exist on Commons.") },
+				{ fieldtype: "Button", fieldname: "check", label: __("Check again"), click: () => frappe.call({ method: "sok_resdesk.wikisource_start.plan", args: ask(d), freeze: true }).then((x) => show(d, x.message)) },
+				{ fieldname: "review", fieldtype: "HTML" },
+				{ fieldname: "confirmed", fieldtype: "Check", label: __("This scan is the library's to give, or its owner agreed, under the licence above, and I accept it cannot be taken back.") },
+			],
+			primary_action_label: __("Send"),
+			primary_action() {
+				if (!d.get_value("confirmed")) return frappe.msgprint(__("Confirm that the scan is yours to give first."));
+				frappe.call({ method: "sok_resdesk.wikisource_start.send", args: { ...ask(d), confirmed: 1 }, freeze: true, freeze_message: __("Uploading the scan…") }).then((res) => {
+					d.hide();
+					const x = res.message;
+					frappe.msgprint({
+						title: x.index_made ? __("Started") : __("Partly done"),
+						message:
+							`<p><a href="${esc(x.file_url)}" target="_blank" rel="noopener">${esc(x.file)}</a> ${__("is on Commons.")}</p>` +
+							(x.index_made ? `<p><a href="${esc(x.index_url)}" target="_blank" rel="noopener">${esc(x.index)}</a> ${__("is ready to proofread. Use Actions → Send to Wikisource to add this book's text to its pages.")}</p>` : `<p>${esc(x.problem)}</p>`),
+					});
+					frm.reload_doc();
+				});
+			},
+		});
+		show(d, p);
+		d.show();
 	});
 }
 

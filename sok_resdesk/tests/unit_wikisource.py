@@ -115,3 +115,18 @@ def test_a_books_levels_become_counts_and_a_percentage():
 		"percent": 29,
 	}
 	assert ws.progress("")["percent"] == 0 and ws.levels_string({}, 0) == ""
+
+
+def test_a_new_index_page_reads_back_as_the_books_details():
+	page = ws.index_page(
+		title="ಕನಕದಾಸ", author="A", language="kn", publisher="P", place="Mysore", year="1931", remarks="r\nr2"
+	)
+	assert page.startswith("{{:MediaWiki:Proofreadpage_index_template\n|Type=book")
+	assert "|Pages=<pagelist />" in page and "|Remarks=r r2" in page
+	fields = ws.parse_index(page)
+	assert (fields["title"], fields["language"], fields["address"], fields["year"]) == (
+		"ಕನಕದಾಸ",
+		"kn",
+		"Mysore",
+		"1931",
+	)

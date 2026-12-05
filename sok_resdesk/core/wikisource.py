@@ -366,6 +366,40 @@ def revisions(client, titles: list[str]) -> dict:
 _ARG = re.compile(r"^\|\s*([A-Za-z_]+)\s*=(.*?)(?=^\|\s*[A-Za-z_]+\s*=|^\}\}|\Z)", re.S | re.M)
 
 
+def index_page(
+	*,
+	title: str,
+	author: str,
+	language: str,
+	publisher: str = "",
+	place: str = "",
+	year: str = "",
+	remarks: str = "",
+) -> str:
+	"""The wikitext of a new Index page: Proofread Page's index template with the book's details, its
+	pages listed by <pagelist /> (numbered afterwards by the volunteers)."""
+
+	def clean(text: str) -> str:
+		return re.sub(r"\s*\n\s*", " ", (text or "").strip()).replace("|", "{{!}}")
+
+	rows = [
+		("Type", "book"),
+		("Title", clean(title)),
+		("Language", clean(language)),
+		("Author", clean(author)),
+		("Publisher", clean(publisher)),
+		("Address", clean(place)),
+		("Year", clean(year)),
+		("Source", "pdf"),
+		("Image", "1"),
+		("Progress", "C"),
+		("Pages", "<pagelist />"),
+		("Remarks", clean(remarks)),
+		("Header", ""),
+	]
+	return "{{:MediaWiki:Proofreadpage_index_template\n" + "\n".join(f"|{k}={v}" for k, v in rows) + "\n}}"
+
+
 def parse_index(wikitext: str) -> dict:
 	"""The Index template's fields (Title, Author, Language, Publisher, Address, Year, Source,
 	Remarks…) as plain strings, keys lower-cased; links and markup removed."""
