@@ -28,6 +28,16 @@
 	background: linear-gradient(rgba(0,0,0,.55), rgba(0,0,0,.55)), var(--rd-banner) center/cover no-repeat;
 }
 .rd-hero--banner .rd-hero__tagline, .rd-hero--banner .rd-muted, .rd-hero--banner .rd-modes label { color: rgba(255,255,255,.88); }
+/* the logo beside the name, not above it: the search comes up the screen */
+.rd-hero { display: grid; grid-template-columns: auto 1fr; column-gap: 16px; align-items: center; padding: 20px 0 12px; }
+.rd-hero > * { grid-column: 1 / -1; }
+.rd-hero > .rd-hero__logo { grid-column: 1; max-height: 72px; max-width: 110px; margin: 0; }
+.rd-hero > .rd-hero__logo + .rd-hero__title { grid-column: 2; }
+@media (max-width: 700px) {
+	.rd-hero > .rd-hero__logo { max-height: 56px; max-width: 80px; }
+	.rd-hero > .rd-hero__logo + .rd-hero__title { font-size: 1.6rem; }
+}
+.rd-hero.rd-hero--banner { padding: 28px 24px 20px; }
 .rd-hero__tagline { color: var(--rd-muted); margin: 0 0 20px; max-width: 60ch; }
 .rd-search { display: flex; gap: 8px; }
 .rd-search__input {

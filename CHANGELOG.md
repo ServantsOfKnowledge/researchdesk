@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.141.0 (2026-12-05): The logo beside the name
+
+- **An ingest profile can be renamed.** Click its name at the top of the profile to rename it; runs, exports and books that use it follow the new name.
+- **More room on the home page.** The library's logo sits beside its name instead of above it, on a phone and on a desktop, so the search
+  and the books come higher up.
+
 ## 0.140.0 (2026-12-05): Search options on one line
 
 - **Search options on one line.** *Match* and *Search in* sit beside *Books* and *Inside the text* under the search box, not on a line of their own.
