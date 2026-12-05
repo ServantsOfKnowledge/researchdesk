@@ -111,6 +111,32 @@ def add_help_to_top_bar():
 	frappe.db.set_default("resdesk_help_link_added", "1")
 
 
+def add_browse_to_top_bar():
+	"""A Browse drop-down in the portal's top bar (once; staff can edit it): the links the home page used to
+	carry as buttons. A page the library has switched off is left out."""
+	if frappe.db.get_default("resdesk_browse_menu_added"):
+		return
+	from sok_resdesk import archival, contact
+	from sok_resdesk.portal import collection_cards
+
+	links = [
+		("Collections", "/library/collections", bool(collection_cards())),
+		("Archives", "/library/archive", bool(archival.top_units())),
+		("Write to the library", "/library/contact", contact.enabled()),
+	]
+	ws = frappe.get_single("Website Settings")
+	if any((i.label or "") == "Browse" for i in ws.top_bar_items):
+		frappe.db.set_default("resdesk_browse_menu_added", "1")
+		return
+	links = [(label, url) for label, url, on in links if on]
+	if links:
+		ws.append("top_bar_items", {"label": "Browse", "url": ""})
+		for label, url in links:
+			ws.append("top_bar_items", {"label": label, "url": url, "parent_label": "Browse"})
+		ws.save(ignore_permissions=True)
+	frappe.db.set_default("resdesk_browse_menu_added", "1")
+
+
 UPLOAD_MB = 100  # metadata files and spreadsheets for ingest and imports can be large
 
 
@@ -252,6 +278,10 @@ def after_migrate():
 		add_help_to_top_bar()
 	except Exception:
 		frappe.log_error("Research Desk: could not add the Help link to the top bar")
+	try:
+		add_browse_to_top_bar()
+	except Exception:
+		frappe.log_error("Research Desk: could not add the Browse menu to the top bar")
 	try:
 		from sok_resdesk import guide
 

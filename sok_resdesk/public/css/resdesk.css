@@ -311,12 +311,6 @@
 /* collections */
 .rd-page-title { font-size: 1.8rem; margin: 6px 0 8px; }
 .rd-browse { margin: 18px 0 0; }
-.rd-quick { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; }
-.rd-nudge { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; margin: 12px 0 0; padding: 14px 18px; background: var(--rd-soft); border: 1px solid var(--rd-border); border-left: 4px solid var(--rd-accent); border-radius: 8px; }
-.rd-nudge[hidden] { display: none; }
-.rd-nudge h2 { font-size: 1.05rem; margin: 0 0 2px; }
-.rd-nudge p { margin: 0; color: var(--rd-muted); max-width: 60ch; font-size: .92rem; }
-.rd-nudge__actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .rd-featured { margin: 26px 0 8px; }
 .rd-featured__head { display: flex; align-items: baseline; justify-content: space-between; }
 .rd-featured__head h2 { font-size: 1.1rem; margin: 0 0 10px; }

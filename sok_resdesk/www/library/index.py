@@ -34,9 +34,6 @@ def get_context(context):
 
 	context.lending = features.on("lending")  # a link to joining, or to My library
 	context.lending_member = bool(context.lending and lending.patron_of())
-	from sok_resdesk import profile
-
-	context.ask_profile = bool(context.viewer.get("logged_in")) and not profile.has_profile()
 	# archive.org's collections already are portal collections (Collection filter): listing them twice is noise
 	context.mirrors = bool(frappe.db.exists("RD Collection", {"mirror_of": ("is", "set")}))
 	context.login_url = access.login_url("/library")
@@ -44,13 +41,6 @@ def get_context(context):
 
 	cards = collection_cards()
 	context.featured_collections = [c for c in cards if c.featured][:8]
-	context.has_collections = bool(cards)
-	from sok_resdesk import archival
-
-	context.has_archive = bool(archival.top_units())
-	from sok_resdesk import contact
-
-	context.contact_on = contact.enabled()
 	context.facet_labels = facet_labels()
 	from sok_resdesk.resdesk.doctype.rd_settings.rd_settings import DEFAULT_LOGO
 
