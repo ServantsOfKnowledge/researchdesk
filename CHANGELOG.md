@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.156.0 (2026-12-07): Send a whole book to Wikisource at once
+
+- **Send all in the background.** Send to Wikisource can send every page it found (up to 1,000), not just 25 at a time: after you confirm, the
+  pages go one at a time under your own account, each checked against the page as just read, with a progress window, **Stop after this page**,
+  and a Desk alert when it ends. It carries on if you close the window.
+
 ## 0.155.0 (2026-12-07): The language switch is back on phones
 
 - **Language switch inside the phone menu.** 0.142 took it out of the phone's top bar to save room; it is now the last item in the folded

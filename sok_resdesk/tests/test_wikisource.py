@@ -354,6 +354,46 @@ class TestWikisourceSource(OpsTestCase):
 		by_leaf = {p["leaf"]: p for p in wikisource.send_plan(ITEM)["pages"]}
 		self.assertIn("another person", by_leaf[1]["skip"])
 
+	def test_a_whole_book_can_be_sent_in_the_background_and_stopped(self):
+		from sok_resdesk import wikisource
+
+		self.send_setup()
+		sent, _revid = self.fake_wikimedia()
+		self.addCleanup(lambda: frappe.cache.delete_value(wikisource._state_key(ITEM)))
+		self.addCleanup(lambda: frappe.db.delete("Notification Log", {"document_name": ITEM}))
+		with self.assertRaises(frappe.ValidationError):
+			wikisource.send_all(ITEM)  # not confirmed
+		with mock.patch("frappe.enqueue") as enqueue:
+			out = wikisource.send_all(ITEM, confirmed=1)
+			self.assertEqual(out["queued"], 2)  # the page I proofread and the one I validated
+			self.assertEqual(wikisource.send_state(ITEM)["state"], "queued")
+			with self.assertRaises(frappe.ValidationError):
+				wikisource.send_all(ITEM, confirmed=1)  # already being sent
+		args = {k: enqueue.call_args.kwargs[k] for k in ("item", "user", "fill", "asked")}
+		wikisource.send_all_job(**args)
+		state = wikisource.send_state(ITEM)
+		self.assertEqual((state["state"], state["done"], state["total"]), ("done", 2, 2))
+		self.assertEqual(state["counts"], {"proofread": 1, "validated": 1})
+		self.assertEqual(len(sent), 2)
+		self.assertTrue(
+			frappe.db.exists("Notification Log", {"document_name": ITEM, "for_user": "Administrator"})
+		)
+
+	def test_a_background_send_can_be_stopped_between_pages(self):
+		from sok_resdesk import wikisource
+
+		self.send_setup()
+		sent, _revid = self.fake_wikimedia()
+		self.addCleanup(lambda: frappe.cache.delete_value(wikisource._state_key(ITEM)))
+		self.addCleanup(lambda: frappe.db.delete("Notification Log", {"document_name": ITEM}))
+		with mock.patch("frappe.enqueue") as enqueue:
+			wikisource.send_all(ITEM, confirmed=1)
+		wikisource.cancel_send(ITEM)
+		args = {k: enqueue.call_args.kwargs[k] for k in ("item", "user", "fill", "asked")}
+		wikisource.send_all_job(**args)
+		self.assertEqual(wikisource.send_state(ITEM)["state"], "cancelled")
+		self.assertEqual(sent, [])
+
 	def test_corrections_are_fitted_into_a_page_with_markup(self):
 		from sok_resdesk import pagetext, wikisource
 

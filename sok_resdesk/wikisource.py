@@ -517,6 +517,7 @@ def send_plan(item: str, fill=0) -> dict:
 		"problem": send_licence_problem() or ("" if acc else _("Connect your own Wikimedia account first.")),
 		"pages": [],
 		"max": SEND_MAX,
+		"bulk_max": BULK_MAX,
 	}
 	if out["problem"]:
 		return out
@@ -530,6 +531,96 @@ def send_plan(item: str, fill=0) -> dict:
 	return out
 
 
+def _send_loop(row, client, me: str, plan: dict, asked: list, progress=None, stop=None) -> list[dict]:
+	"""Send the asked pages ([{"leaf", "revid"}, …]) one at a time, as `plan` (what `_plan_pages` says is
+	possible now) allows. `progress(done, total, result)` is told after each page; `stop()` can end it early.
+	Returns what happened to each page."""
+	import time
+
+	from sok_resdesk.core import wikimedia as wm
+
+	results = []
+	for n, a in enumerate(asked):
+		if stop and stop():
+			break
+		leaf = cint(a.get("leaf"))
+		entry = plan.get(leaf)
+		res = {"leaf": leaf, "page": entry["page"] if entry else "", "result": ""}
+		results.append(res)
+		if not entry or not entry.get("kind"):
+			res["result"] = _("Skipped: ") + (entry["skip"] if entry else _("not one of your pages"))
+		elif cint(a.get("revid")) != cint(entry["revid"]):
+			res["result"] = _("Skipped: it changed on Wikisource after you reviewed it. Review it again.")
+		else:
+			if n:
+				time.sleep(SEND_PAUSE)
+			_send_one(row, client, me, entry, res, wm)
+		if progress:
+			progress(n + 1, len(asked), res)
+	return results
+
+
+def _send_one(row, client, me: str, entry: dict, res: dict, wm) -> None:
+	leaf = entry["leaf"]
+	mine = frappe.db.get_value("RD Page Text", {"item": row.item_id, "leaf": leaf, "is_current": 1}, "text")
+	if entry["kind"] == "create":
+		new, base = ws.new_page(mine, entry["to_level"], me), {"createonly": 1}
+	else:
+		page = ws.revisions(client, [entry["page"]])[entry["page"]]
+		head, body, foot = ws.split_page(page["content"])
+		# unchanged text keeps the page's own markup; corrections are fitted into it, or replace plain text
+		if ws.same_text(mine, ws.plain(body)):
+			text = body
+		elif ws.markup_safe(body):
+			text = mine
+		else:
+			text = ws.merge_corrections(body, ws.plain(body), mine)
+			if text is None:
+				res["result"] = _("Skipped: your corrections could not be fitted into the page's markup.")
+				return
+		new = ws.build_page(head, text, foot, entry["to_level"], me)
+		base = {"baserevid": entry["revid"], "nocreate": 1}
+	done = {"validated": "validated", "create": "created", "fill": "filled"}.get(entry["kind"], "proofread")
+	try:
+		client.post(
+			action="edit",
+			title=entry["page"],
+			text=new,
+			summary=(
+				"Validated"
+				if done == "validated"
+				else "Text added (OCR, not yet proofread)"
+				if entry["kind"] in ("create", "fill") and entry["to_level"] == 1
+				else "Proofread"
+			)
+			+ " with SOK Research Desk",
+			token=client.csrf(),
+			**base,
+		)
+		res["result"] = done
+	except wm.WikimediaError as e:
+		res["result"] = (
+			_("Not sent: it changed on Wikisource meanwhile.")
+			if str(e).startswith("editconflict")
+			else _("Not sent: {0}").format(str(e)[:200])
+		)
+
+
+SENT = ("proofread", "validated", "created", "filled")
+
+
+def _note_sent(item: str, row, results: list[dict], me: str, user: str) -> None:
+	from sok_resdesk import wikimedia
+
+	wikimedia.touch(user)
+	sent = [r for r in results if r["result"] in SENT]
+	if sent:
+		frappe.get_doc("RD Item", item).add_comment(
+			"Info",
+			_("{0} sent {1} page(s) to {2} as {3}.").format(user, len(sent), row.wiki_site, me),
+		)
+
+
 @frappe.whitelist(methods=["POST"])
 @features.needs("repositories")
 def send_pages(item: str, pages, fill=0) -> list[dict]:
@@ -537,7 +628,6 @@ def send_pages(item: str, pages, fill=0) -> list[dict]:
 	A page changed on Wikisource since the review is not sent: the edit names the revision it is
 	based on, so the wiki itself refuses it. Returns what happened to each."""
 	import json
-	import time
 
 	from sok_resdesk import wikimedia
 	from sok_resdesk.core import wikimedia as wm
@@ -551,73 +641,133 @@ def send_pages(item: str, pages, fill=0) -> list[dict]:
 	me = frappe.db.get_value(wikimedia.DOCTYPE, frappe.session.user, "wikimedia_user")
 	client = wm.WikimediaClient.for_site(row.wiki_site, wikimedia.need_account())
 	plan = {p["leaf"]: p for p in _plan_pages(row, client, me, bool(cint(fill)))}
-	results = []
-	for n, a in enumerate(asked):
-		leaf = cint(a.get("leaf"))
-		entry = plan.get(leaf)
-		res = {"leaf": leaf, "page": entry["page"] if entry else "", "result": ""}
-		results.append(res)
-		if not entry or not entry.get("kind"):
-			res["result"] = _("Skipped: ") + (entry["skip"] if entry else _("not one of your pages"))
-			continue
-		if cint(a.get("revid")) != cint(entry["revid"]):
-			res["result"] = _("Skipped: it changed on Wikisource after you reviewed it. Review it again.")
-			continue
-		mine = frappe.db.get_value(
-			"RD Page Text", {"item": row.item_id, "leaf": leaf, "is_current": 1}, "text"
-		)
-		if entry["kind"] == "create":
-			new, base = ws.new_page(mine, entry["to_level"], me), {"createonly": 1}
-		else:
-			page = ws.revisions(client, [entry["page"]])[entry["page"]]
-			head, body, foot = ws.split_page(page["content"])
-			# unchanged text keeps the page's own markup; corrections are fitted into it, or replace plain text
-			if ws.same_text(mine, ws.plain(body)):
-				text = body
-			elif ws.markup_safe(body):
-				text = mine
-			else:
-				text = ws.merge_corrections(body, ws.plain(body), mine)
-				if text is None:
-					res["result"] = _("Skipped: your corrections could not be fitted into the page's markup.")
-					continue
-			new = ws.build_page(head, text, foot, entry["to_level"], me)
-			base = {"baserevid": entry["revid"], "nocreate": 1}
-		if n:
-			time.sleep(SEND_PAUSE)
-		done = {"validated": "validated", "create": "created", "fill": "filled"}.get(
-			entry["kind"], "proofread"
-		)
-		try:
-			client.post(
-				action="edit",
-				title=entry["page"],
-				text=new,
-				summary=(
-					"Validated"
-					if done == "validated"
-					else "Text added (OCR, not yet proofread)"
-					if entry["kind"] in ("create", "fill") and entry["to_level"] == 1
-					else "Proofread"
-				)
-				+ " with SOK Research Desk",
-				token=client.csrf(),
-				**base,
-			)
-			res["result"] = done
-		except wm.WikimediaError as e:
-			res["result"] = (
-				_("Not sent: it changed on Wikisource meanwhile.")
-				if str(e).startswith("editconflict")
-				else _("Not sent: {0}").format(str(e)[:200])
-			)
-	wikimedia.touch(frappe.session.user)
-	sent = [r for r in results if r["result"] in ("proofread", "validated", "created", "filled")]
-	if sent:
-		frappe.get_doc("RD Item", item).add_comment(
-			"Info",
-			_("{0} sent {1} page(s) to {2} as {3}.").format(
-				frappe.session.user, len(sent), row.wiki_site, me
-			),
-		)
+	results = _send_loop(row, client, me, plan, asked)
+	_note_sent(item, row, results, me, frappe.session.user)
 	return results
+
+
+# -- sending a whole book in the background (0.156) ---------------------------------------------------
+
+BULK_MAX = 1000  # pages in one background send: a book is rarely more, and it takes ~25 minutes a thousand
+
+
+def _state_key(item: str) -> str:
+	return f"rd-wikisource-send:{item}"
+
+
+@frappe.whitelist(methods=["POST"])
+@features.needs("repositories")
+def send_all(item: str, fill=0, confirmed=0) -> dict:
+	"""Send every page this person could send (the plan's ready pages, up to BULK_MAX) in the background,
+	one at a time with a pause, each against the revision just read: a page that changed meanwhile is
+	refused by the wiki itself. Progress is in `send_state`; `cancel_send` stops it."""
+	from sok_resdesk import wikimedia
+	from sok_resdesk.core import wikimedia as wm
+
+	if not cint(confirmed):
+		frappe.throw(_("Confirm that you have looked at the pages to be sent."))
+	row = _my_book(item)
+	if send_licence_problem():
+		frappe.throw(send_licence_problem())
+	running = frappe.cache.get_value(_state_key(item))
+	if running and running.get("state") in ("queued", "running"):
+		frappe.throw(_("This book is already being sent."))
+	me = frappe.db.get_value(wikimedia.DOCTYPE, frappe.session.user, "wikimedia_user")
+	client = wm.WikimediaClient.for_site(row.wiki_site, wikimedia.need_account())
+	try:
+		plan = _plan_pages(row, client, me, bool(cint(fill)))
+	except wm.WikimediaError as e:
+		frappe.throw(_("Wikisource did not answer as expected: {0}").format(str(e)[:300]))
+	ready = [p for p in plan if p.get("kind")][:BULK_MAX]
+	if not ready:
+		frappe.throw(_("Nothing of yours can be sent to Wikisource."))
+	frappe.cache.set_value(
+		_state_key(item),
+		{"state": "queued", "done": 0, "total": len(ready), "counts": {}, "user": frappe.session.user},
+		expires_in_sec=7 * 86400,
+	)
+	frappe.enqueue(
+		"sok_resdesk.wikisource.send_all_job",
+		queue="long",
+		timeout=int(len(ready) * (SEND_PAUSE + 10)) + 600,
+		enqueue_after_commit=True,
+		item=item,
+		user=frappe.session.user,
+		fill=cint(fill),
+		asked=[{"leaf": p["leaf"], "revid": p["revid"]} for p in ready],
+	)
+	return {"queued": len(ready), "left_out": len(plan) - len(ready)}
+
+
+def send_all_job(item: str, user: str, fill: int, asked: list) -> None:
+	"""The background half of `send_all`, as the person who asked."""
+	from sok_resdesk import wikimedia
+	from sok_resdesk.core import wikimedia as wm
+
+	frappe.set_user(user)
+	key = _state_key(item)
+	state = {"state": "running", "done": 0, "total": len(asked), "counts": {}, "user": user}
+	frappe.cache.set_value(key, state, expires_in_sec=7 * 86400)
+
+	def progress(done, total, res):
+		state.update(done=done, total=total, current=res.get("page", ""))
+		kind = res["result"] if res["result"] in SENT else "not sent"
+		state["counts"][kind] = state["counts"].get(kind, 0) + 1
+		frappe.cache.set_value(key, state, expires_in_sec=7 * 86400)
+
+	def stopped():
+		return bool(frappe.cache.get_value(key + ":cancel"))
+
+	results = []
+	try:
+		row = _my_book(item)
+		me = frappe.db.get_value(wikimedia.DOCTYPE, user, "wikimedia_user")
+		client = wm.WikimediaClient.for_site(row.wiki_site, wikimedia.need_account())
+		plan = {p["leaf"]: p for p in _plan_pages(row, client, me, bool(fill))}
+		results = _send_loop(row, client, me, plan, asked, progress, stopped)
+		state["state"] = "cancelled" if stopped() else "done"
+		_note_sent(item, row, results, me, user)
+	except Exception as e:
+		frappe.log_error(title="Research Desk: sending a book to Wikisource failed")
+		state.update(state="failed", error=str(e)[:300])
+	frappe.cache.delete_value(key + ":cancel")
+	frappe.cache.set_value(key, state, expires_in_sec=7 * 86400)
+	sent = sum(1 for r in results if r["result"] in SENT)
+	try:
+		frappe.get_doc(
+			{
+				"doctype": "Notification Log",
+				"for_user": user,
+				"type": "Alert",
+				"document_type": "RD Item",
+				"document_name": item,
+				"subject": _("Sending to Wikisource: {0}. {1} of {2} pages sent.").format(
+					_(state["state"]), sent, len(asked)
+				),
+			}
+		).insert(ignore_permissions=True)
+	except Exception:
+		frappe.log_error(title="Research Desk: Wikisource send notification not sent")
+	frappe.db.commit()
+
+
+@frappe.whitelist()
+@features.needs("repositories")
+def send_state(item: str) -> dict:
+	"""How the background send of this book is going: {state, done, total, counts, current} (state is
+	empty when none has been started). Only the person who started it."""
+	_my_book(item)
+	state = frappe.cache.get_value(_state_key(item)) or {}
+	return state if state.get("user") == frappe.session.user else {}
+
+
+@frappe.whitelist(methods=["POST"])
+@features.needs("repositories")
+def cancel_send(item: str) -> dict:
+	"""Stop the background send after the page it is on. Pages already sent stay sent."""
+	_my_book(item)
+	state = frappe.cache.get_value(_state_key(item)) or {}
+	if state.get("user") != frappe.session.user or state.get("state") not in ("queued", "running"):
+		frappe.throw(_("No send of yours is running for this book."))
+	frappe.cache.set_value(_state_key(item) + ":cancel", 1, expires_in_sec=86400)
+	return {"cancelling": True}
