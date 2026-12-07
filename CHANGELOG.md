@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.155.0 (2026-12-07): The language switch is back on phones
+
+- **Language switch inside the phone menu.** 0.142 took it out of the phone's top bar to save room; it is now the last item in the folded
+  menu, so a reader on a phone can change the portal's language again. Tablets and desktops keep it in the top bar.
+
 ## 0.154.0 (2026-12-05): Wikisource: printed page numbers, subcategories and a page link
 
 - **Printed page numbers.** A Wikisource book's pages take their numbers from the Index page's page list (roman numerals, counting on from a

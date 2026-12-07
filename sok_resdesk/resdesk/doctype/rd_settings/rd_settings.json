@@ -300,7 +300,7 @@
    "fieldname": "portal_languages",
    "fieldtype": "Small Text",
    "label": "Portal Languages",
-   "description": "Languages the portal is offered in besides English, one code a line (kn for Kannada, hi Hindi, ta Tamil, te Telugu, ml Malayalam, mr Marathi, sa Sanskrit…). Readers get a language switch at the top of the portal; translate the portal's words in Portal Translations."
+   "description": "Languages the portal is offered in besides English, one code a line (kn for Kannada, hi Hindi, ta Tamil, te Telugu, ml Malayalam, mr Marathi, sa Sanskrit…). Readers get a language switch at the top of the portal (on a phone, inside the menu); translate the portal's words in Portal Translations."
   },
   {
    "fieldname": "default_sort",
