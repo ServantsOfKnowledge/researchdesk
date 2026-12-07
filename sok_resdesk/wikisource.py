@@ -210,6 +210,40 @@ def _progress_fields(levels: str) -> dict:
 	return {"wiki_percent": p["percent"], "wiki_todo": p["no_text"] + p["not_proofread"] + p["problematic"]}
 
 
+def _link_authors(wiki: ws.WikiClient, index_wikitext: str, item_name: str) -> None:
+	"""A book's authors linked to Wikisource Author pages in its Index become *proposed* matches to the
+	Wikidata item of that Author page, for a person to confirm in Authorities. An author who already has
+	a Wikidata item, or was judged to have none, is left alone."""
+	links = ws.author_links(index_wikitext)
+	if not links:
+		return
+	rows = frappe.get_all(
+		"RD Item Creator", filters={"parent": item_name}, fields=["creator", "name_as_given"]
+	)
+	for row in rows:
+		page = links.get(row.name_as_given) or links.get(row.creator)
+		if not page:
+			continue
+		have = frappe.db.get_value("RD Creator", row.creator, ["wikidata_id", "match_status"], as_dict=True)
+		if not have or have.wikidata_id or have.match_status:
+			continue
+		try:
+			qid = wiki.wikidata_item(f"Author:{page}")
+		except ws.WikiError:
+			continue
+		if qid:
+			frappe.db.set_value(
+				"RD Creator",
+				row.creator,
+				{
+					"wikidata_id": qid,
+					"match_status": "Proposed",
+					"authority_description": f"{wiki.site}: Author:{page}"[:140],
+				},
+				update_modified=False,
+			)
+
+
 def ingest_one(entry: list, profile, fetch_text: bool, force: bool = False, buffer=None) -> tuple[str, int]:
 	"""Catalogue one book (and its page text). Returns (outcome, pages indexed)."""
 	from sok_resdesk.ingest import PAGE_ORDER, cache_enabled, write_cached_pages
@@ -266,6 +300,7 @@ def ingest_one(entry: list, profile, fetch_text: bool, force: bool = False, buff
 	name, created = upsert_item(
 		record, raw={"wikisource": {"index": index_title, "fields": fields}}, profile=profile.name
 	)
+	_link_authors(wiki, wikitext, name)
 	if pages and cache_enabled():
 		write_cached_pages(item_id, pages)
 	if pages:

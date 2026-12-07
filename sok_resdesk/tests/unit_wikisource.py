@@ -168,3 +168,18 @@ def test_recent_changes_become_changes_by_book_in_the_wikis_own_namespaces():
 		],
 		"Other.djvu": [{"leaf": 11, "user": "E", "timestamp": "t3"}],
 	}
+
+
+def test_author_links_in_an_index_page_are_found_by_name():
+	assert ws.author_links(fx.INDEX) == {"Kanakadasa": "Kanakadasa", "Other Poet": "Other"}
+	assert ws.author_links("|Author=A plain name\n|Year=1900") == {}
+	assert ws.author_links("|Author=[[Author:Basava]]\n|Year=1900") == {"Basava": "Basava"}
+
+
+def test_a_pages_wikidata_item_is_read_from_its_page_props():
+	linked = {"query": {"pages": [{"title": "Author:X", "pageprops": {"wikibase_item": "Q42"}}]}}
+	missing = {"query": {"pages": [{"title": "Author:Y", "missing": True}]}}
+	bare = {"query": {"pages": [{"title": "Author:Z"}]}}
+	assert client(linked).wikidata_item("Author:X") == "Q42"
+	assert client(missing).wikidata_item("Author:Y") == ""
+	assert client(bare).wikidata_item("Author:Z") == ""
