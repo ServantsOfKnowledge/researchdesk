@@ -101,14 +101,30 @@ class WikiClient:
 				found[canonical] = int(ns["id"])
 		return found.get("Index", INDEX_NS), found.get("Page", PAGE_NS)
 
-	def indexes_in_category(self, category: str, index_ns: int = INDEX_NS):
-		"""Titles of the Index pages in a category (with its subcategories left out)."""
-		cat = category if ":" in category else f"Category:{category}"
-		for data in self.query(
-			list="categorymembers", cmtitle=cat, cmnamespace=index_ns, cmlimit=500, cmtype="page"
-		):
-			for m in data.get("query", {}).get("categorymembers", []):
-				yield m["title"]
+	def indexes_in_category(self, category: str, index_ns: int = INDEX_NS, subcategories: int = 0):
+		"""Titles of the Index pages in a category. With `subcategories`, also those in its subcategories,
+		that many levels down (each category read once)."""
+		seen: set = set()
+
+		def walk(cat: str, depth: int):
+			if cat in seen:
+				return
+			seen.add(cat)
+			kinds = "page|subcat" if depth else "page"
+			spaces = f"{index_ns}|14" if depth else index_ns
+			subs = []
+			for data in self.query(
+				list="categorymembers", cmtitle=cat, cmnamespace=spaces, cmlimit=500, cmtype=kinds
+			):
+				for m in data.get("query", {}).get("categorymembers", []):
+					if m.get("ns") == 14:
+						subs.append(m["title"])
+					else:
+						yield m["title"]
+			for sub in subs:
+				yield from walk(sub, depth - 1)
+
+		yield from walk(category if ":" in category else f"Category:{category}", max(int(subcategories), 0))
 
 	def all_indexes(self, index_ns: int = INDEX_NS):
 		"""Titles of every Index page on the wiki (redirects left out), in name order."""
@@ -491,6 +507,63 @@ def author_links(index_wikitext: str) -> dict:
 	for page, label in _AUTHOR_LINK.findall(m.group(1) if m else ""):
 		out[(label or page).strip()] = page.strip()
 	return out
+
+
+_PAGELIST = re.compile(r"<pagelist\b([^>]*?)/?>", re.I)
+_PL_ATTR = re.compile(r'(\d+)(?:\s*to\s*(\d+))?\s*=\s*("[^"]*"|\S+)', re.I)
+_ROMAN = [
+	(1000, "m"),
+	(900, "cm"),
+	(500, "d"),
+	(400, "cd"),
+	(100, "c"),
+	(90, "xc"),
+	(50, "l"),
+	(40, "xl"),
+	(10, "x"),
+	(9, "ix"),
+	(5, "v"),
+	(4, "iv"),
+	(1, "i"),
+]
+
+
+def _roman(n: int, upper: bool = False) -> str:
+	out = ""
+	for value, sym in _ROMAN:
+		while n >= value:
+			out, n = out + sym, n - value
+	return out.upper() if upper else out
+
+
+def pagelist_labels(index_wikitext: str, total: int) -> list[str]:
+	"""The printed page number of each scan page (index 0 is the first), from an Index page's
+	`<pagelist 1to10=roman 11=1 />`. Supported: `roman`/`highroman` (i, ii… or I, II…) from a page on,
+	a number (`11=1`: this page is 1 and counting goes on), and any other word for a page or a range
+	(`1=Cover`, `2to3=–`). Pages before any instruction count 1, 2, 3… A page with no number gets ''.
+	Without a page list, the scan page number."""
+	m = _PAGELIST.search(index_wikitext or "")
+	if not m:
+		return [str(i + 1) for i in range(max(int(total), 0))]
+	rules: dict = {}
+	for first, last, value in _PL_ATTR.findall(m.group(1)):
+		rules[int(first)] = (int(last) if last else None, value.strip('"'))
+	labels, mode, counter, lit_until, lit = [], "arabic", 1, 0, ""
+	for page in range(1, max(int(total), 0) + 1):
+		if page in rules:
+			last, value = rules[page]
+			if value.lower() in ("roman", "highroman"):
+				mode, counter, lit_until = value.lower(), 1, 0
+			elif value.isdigit():
+				mode, counter, lit_until = "arabic", int(value), 0
+			else:  # a word, or a dash for no number, on this page or the range
+				lit_until, lit = (last or page), ("" if value in ("-", "–", "—") else value)
+		if page <= lit_until:
+			labels.append(lit)
+			continue
+		labels.append(_roman(counter, mode == "highroman") if mode != "arabic" else str(counter))
+		counter += 1
+	return labels
 
 
 def parse_index(wikitext: str) -> dict:

@@ -239,6 +239,7 @@
 					<label class="rd-pages__where">{{ _("Page image") }} <input type="number" min="1" id="rd-pages-n" value="{{ start_leaf + 1 }}"> <span id="rd-pages-of"></span></label>
 					<button class="rd-btn" type="button" data-step="1" aria-label="{{ _('Next page') }}">→</button>
 					<span class="rd-pages__label" id="rd-pages-label"></span>
+					{% if item.wiki_site and item.wiki_index and item.from_wikisource %}<a class="rd-btn rd-btn--plain" id="rd-wiki-page" href="#" rel="noopener" data-site="{{ item.wiki_site }}" data-index="{{ item.wiki_index }}">{{ _("Edit this page on Wikisource") }}</a>{% endif %}
 					<span class="rd-pages__status" id="rd-pages-status"></span>
 					<span class="rd-pages__spacer"></span>
 					<button class="rd-btn" type="button" id="rd-pages-link">{{ _("Copy page link") }}</button>

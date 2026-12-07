@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.154.0 (2026-12-05): Wikisource: printed page numbers, subcategories and a page link
+
+- **Printed page numbers.** A Wikisource book's pages take their numbers from the Index page's page list (roman numerals, counting on from a
+  number, a word or a dash), so citations say *p. iv* as printed.
+- **Subcategories.** A category import can include its subcategories (**Include Subcategories**, up to three levels down).
+- **Edit this page on Wikisource.** A book from Wikisource has a link to the open page on Wikisource in *Page & text*.
+
 ## 0.153.0 (2026-12-05): Wikisource authors linked to Wikidata
 
 - **Authors get a proposed Wikidata match.** When a Wikisource book's Index links its author to a Wikisource Author page that is linked to

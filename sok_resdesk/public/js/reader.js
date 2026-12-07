@@ -68,6 +68,12 @@
 		$("#rd-pages-n").max = d.last + 1;
 		$("#rd-pages-of").textContent = __("of {0}", [d.last + 1]);
 		$("#rd-pages-label").textContent = d.label ? (/^\d/.test(d.label) ? `p. ${d.label}` : d.label) : "";
+		const wiki = $("#rd-wiki-page");
+		if (wiki) {
+			// Wikisource's own page for this scan page (Page:<scan>/<n>), to read or edit there
+			const scan = wiki.dataset.index.replace(/^[^:]*:/, "");
+			wiki.href = `https://${wiki.dataset.site}/wiki/Page:${encodeURIComponent(scan.replace(/ /g, "_")).replace(/%2F/g, "/")}/${d.leaf + 1}?action=edit`;
+		}
 		const fig = $("#rd-pages-image");
 		if (d.image) {
 			fig.innerHTML = `<img src="${esc(d.image)}" alt="${esc(__("Page image {0}", [d.leaf + 1]))}" loading="eager">`;
