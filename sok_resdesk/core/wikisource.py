@@ -138,6 +138,14 @@ class WikiClient:
 					"timestamp": c.get("timestamp", ""),
 				}
 
+	def wikidata_item(self, title: str) -> str:
+		"""The Wikidata item (Q123) a page is linked to, or '' (a page with none, or that is missing)."""
+		data = self.get(action="query", prop="pageprops", ppprop="wikibase_item", titles=title, redirects=1)
+		for p in data.get("query", {}).get("pages") or []:
+			if not p.get("missing"):
+				return (p.get("pageprops") or {}).get("wikibase_item", "")
+		return ""
+
 	def wikitext(self, title: str) -> str:
 		data = self.get(
 			action="query", prop="revisions", rvprop="content", rvslots="main", titles=title, redirects=1
@@ -470,6 +478,19 @@ def index_page(
 		("Header", ""),
 	]
 	return "{{:MediaWiki:Proofreadpage_index_template\n" + "\n".join(f"|{k}={v}" for k, v in rows) + "\n}}"
+
+
+_AUTHOR_LINK = re.compile(r"\[\[\s*Author:\s*([^|\]]+?)\s*(?:\|\s*([^\]]*?)\s*)?\]\]", re.I)
+_AUTHOR_FIELD = re.compile(r"^\|\s*Author\s*=(.*?)(?=^\|\s*[A-Za-z_]+\s*=|^\}\}|\Z)", re.S | re.M | re.I)
+
+
+def author_links(index_wikitext: str) -> dict:
+	"""{name as shown: Author page} for the `[[Author:Page|Name]]` links in an Index page's Author field."""
+	m = _AUTHOR_FIELD.search(index_wikitext or "")
+	out = {}
+	for page, label in _AUTHOR_LINK.findall(m.group(1) if m else ""):
+		out[(label or page).strip()] = page.strip()
+	return out
 
 
 def parse_index(wikitext: str) -> dict:

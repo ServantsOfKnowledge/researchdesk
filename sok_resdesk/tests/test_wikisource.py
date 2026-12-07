@@ -64,6 +64,15 @@ class TestWikisourceSource(OpsTestCase):
 					return Resp(fx.FILEINFO)
 				if params.get("generator") == "allpages":
 					return Resp(fx.PAGES)
+				if params.get("prop") == "pageprops":
+					qids = {"Author:Kanakadasa": "Q1234"}
+					title = params["titles"]
+					page = (
+						{"title": title, "pageprops": {"wikibase_item": qids[title]}}
+						if title in qids
+						else {"title": title, "missing": True}
+					)
+					return Resp({"query": {"pages": [page]}})
 				if params.get("list") == "recentchanges":
 					return Resp({"query": {"recentchanges": outer.changes}})
 				return Resp(fx.INDEX_API)
@@ -155,6 +164,14 @@ class TestWikisourceSource(OpsTestCase):
 		self.changes = []
 		with mock.patch("sok_resdesk.wikisource.client", side_effect=lambda p: self.wiki()):
 			self.assertEqual(len(wikisource.plan("run", profile, 0, log.append)), 1)
+
+	def test_authors_linked_to_wikisource_author_pages_get_a_proposed_wikidata_match(self):
+		self.run_profile()
+		kana = frappe.get_doc("RD Creator", "Kanakadasa")
+		self.assertEqual((kana.wikidata_id, kana.match_status), ("Q1234", "Proposed"))
+		self.assertIn("Author:Kanakadasa", kana.authority_description)
+		# an Author page with no Wikidata item proposes nothing; the other author has none
+		self.assertEqual(frappe.db.get_value("RD Creator", "Other Poet", "wikidata_id") or "", "")
 
 	def test_the_pages_taken_follow_the_level(self):
 		frappe.db.set_value("RD Ingest Profile", self.profile.name, "wiki_quality", "Any text")

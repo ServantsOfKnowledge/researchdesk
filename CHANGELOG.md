@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.153.0 (2026-12-05): Wikisource authors linked to Wikidata
+
+- **Authors get a proposed Wikidata match.** When a Wikisource book's Index links its author to a Wikisource Author page that is linked to
+  Wikidata, the author here gets that item as a *proposed* match in Authorities, for a person to confirm. Nobody who already has a match is
+  changed.
+
 ## 0.152.0 (2026-12-05): Corrections fitted into formatted Wikisource pages
 
 - **Pages with templates and notes can be corrected from here.** Send to Wikisource used to skip any page whose wikitext had formatting that
