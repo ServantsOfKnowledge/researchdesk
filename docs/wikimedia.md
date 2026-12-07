@@ -53,6 +53,13 @@ a page that does not exist on the wiki, unless you asked to add the book's text 
 revision you reviewed, so a page someone changed meanwhile is refused by the wiki itself and
 reported, not overwritten. At most 25 pages go at a time, one by one.
 
+**A whole book at once.** The dialog lists the first 25 pages, and **Send all N in the background**
+sends every page it found (up to 1,000), after you confirm. The pages go one at a time with a pause, each
+checked against the page as just read, so a page that changed on Wikisource meanwhile is refused by the
+wiki and reported, never overwritten. It carries on if you close the window; a progress window shows how
+far it is and has **Stop after this page** (pages already sent stay sent), and you get a Desk alert when it
+ends. One book is sent at a time. Afterwards, refresh the book to see its new progress.
+
 **Pages with formatting.** A page with templates, notes or other formatting is not flattened to plain
 text. Your corrections are fitted into its wikitext, and only when every changed line is a line of
 the page's text that appears exactly once there: the templates, notes and layout stay as they were,

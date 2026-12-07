@@ -327,6 +327,22 @@ function send_to_wikisource(frm, fill) {
 				},
 			],
 			primary_action_label: __("Send"),
+			...(ready.length > 1
+				? {
+						secondary_action_label: __("Send all {0} in the background", [Math.min(ready.length, plan.bulk_max || 1000)]),
+						secondary_action() {
+							frappe.confirm(
+								__("Send all {0} pages under your own Wikimedia account, one at a time? Each is checked against the page as just read, and a page that changed meanwhile is refused by Wikisource. It carries on in the background if you close this window, and you can stop it.", [Math.min(ready.length, plan.bulk_max || 1000)]),
+								() => {
+									frappe.call({ method: "sok_resdesk.wikisource.send_all", args: { item: frm.doc.name, fill: fill ? 1 : 0, confirmed: 1 } }).then(() => {
+										d.hide();
+										watch_wikisource_send(frm);
+									});
+								}
+							);
+						},
+				  }
+				: {}),
 			primary_action() {
 				const chosen = d.$wrapper.find(".ws-send:checked").map((_, el) => ({ leaf: +el.dataset.leaf, revid: +el.dataset.rev })).get();
 				if (!chosen.length) return;
@@ -343,6 +359,42 @@ function send_to_wikisource(frm, fill) {
 			send_to_wikisource(frm, true);
 		});
 	});
+}
+
+// The background send of a whole book: how far it is, with a way to stop it.
+function watch_wikisource_send(frm) {
+	const esc = frappe.utils.escape_html;
+	let timer = null;
+	const d = new frappe.ui.Dialog({
+		title: __("Sending to Wikisource"),
+		fields: [{ fieldtype: "HTML", fieldname: "body" }],
+		secondary_action_label: __("Stop after this page"),
+		secondary_action() {
+			frappe.call({ method: "sok_resdesk.wikisource.cancel_send", args: { item: frm.doc.name } });
+		},
+		on_hide() {
+			clearInterval(timer);
+		},
+	});
+	const show = (s) => {
+		const counts = Object.entries(s.counts || {}).map(([k, v]) => `${esc(k)}: ${v}`).join(" · ");
+		const pct = s.total ? Math.round((s.done / s.total) * 100) : 0;
+		const end = ["done", "cancelled", "failed"].includes(s.state);
+		d.get_field("body").$wrapper.html(
+			`<div class="progress"><div class="progress-bar" style="width:${pct}%"></div></div>` +
+				`<p class="mt-2">${s.done || 0} / ${s.total || 0} ${__("pages")} · ${esc(__(s.state === "queued" ? "waiting to start" : s.state === "running" ? "sending" : s.state || ""))}</p>` +
+				(s.current ? `<p class="text-muted">${esc(s.current)}</p>` : "") +
+				(counts ? `<p>${counts}</p>` : "") +
+				(s.error ? `<p class="text-danger">${esc(s.error)}</p>` : "") +
+				(end ? `<p>${__("Finished. Refresh the book from Wikisource to see its new progress here.")}</p>` : `<p class="text-muted">${__("You can close this window: it carries on, and you get an alert when it ends.")}</p>`)
+		);
+		d.get_secondary_btn().toggle(!end);
+		if (end) clearInterval(timer);
+	};
+	const poll = () => frappe.call({ method: "sok_resdesk.wikisource.send_state", args: { item: frm.doc.name } }).then((r) => r.message && r.message.state && show(r.message));
+	d.show();
+	poll();
+	timer = setInterval(poll, 4000);
 }
 
 // Give the book's scan to Commons and make its Index page on a Wikisource, as me, after seeing exactly what goes.
