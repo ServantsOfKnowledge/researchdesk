@@ -51,7 +51,9 @@ def index_titles(profile, limit: int = 0) -> list[str]:
 	if category and not (limit and len(out) >= limit):
 		wiki = client(profile)
 		index_ns, _page_ns = wiki.namespaces()
-		for title in wiki.indexes_in_category(category, index_ns):
+		for title in wiki.indexes_in_category(
+			category, index_ns, 3 if cint(profile.get("wiki_subcategories")) else 0
+		):
 			out.append(title)
 			if limit and len(out) >= limit:
 				break
@@ -185,7 +187,9 @@ def plan(run_name: str, profile, limit: int, log) -> list[list]:
 	return [[ws.item_id_for(profile.wiki_site, t), t] for t in titles]
 
 
-def pages_of(wiki: ws.WikiClient, index_title: str, level: int) -> tuple[list[dict], bool, int, dict]:
+def pages_of(
+	wiki: ws.WikiClient, index_title: str, level: int, labels: list[str] | None = None
+) -> tuple[list[dict], bool, int, dict]:
 	"""(page texts at or above `level`, whether they are all proofread, scan pages seen, and every
 	page's level on the wiki {leaf: 0–4}; a page with no text is 0)."""
 	filename = ws.filename_of(index_title)
@@ -196,7 +200,8 @@ def pages_of(wiki: ws.WikiClient, index_title: str, level: int) -> tuple[list[di
 		levels[p["leaf"]] = p["quality"] if p["text"].strip() else 0
 		if p["quality"] < level or not p["text"].strip():
 			continue
-		pages.append({"leaf": p["leaf"], "text": p["text"], "label": str(p["leaf"] + 1)})
+		label = labels[p["leaf"]] if labels and p["leaf"] < len(labels) else str(p["leaf"] + 1)
+		pages.append({"leaf": p["leaf"], "text": p["text"], "label": label})
 		checked = checked and p["quality"] >= 3
 	return pages, checked and bool(pages), seen, levels
 
@@ -258,7 +263,9 @@ def ingest_one(entry: list, profile, fetch_text: bool, force: bool = False, buff
 		scan_pages = wiki.file_pages(filename)
 		level = ws.MIN_LEVEL.get(profile.wiki_quality or "Proofread", 3)
 		pages, proofread, seen, seen_levels = (
-			pages_of(wiki, index_title, level) if fetch_text else ([], False, 0, {})
+			pages_of(wiki, index_title, level, ws.pagelist_labels(wikitext, scan_pages))
+			if fetch_text
+			else ([], False, 0, {})
 		)
 	except ws.WikiError as e:
 		raise RuntimeError(str(e)) from e

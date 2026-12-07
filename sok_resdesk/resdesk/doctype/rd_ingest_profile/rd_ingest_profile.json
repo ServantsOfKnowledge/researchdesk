@@ -36,6 +36,7 @@
   "harvested_until",
   "wiki_site",
   "wiki_category",
+  "wiki_subcategories",
   "wiki_indexes",
   "wiki_all",
   "wiki_incremental",
@@ -247,6 +248,13 @@
    "label": "Category of Index Pages",
    "depends_on": "eval:doc.source=='Wikisource'",
    "description": "A Wikisource category whose Index pages are the books to bring in, e.g. Category:Books. Or list Index pages below."
+  },
+  {
+   "fieldname": "wiki_subcategories",
+   "fieldtype": "Check",
+   "label": "Include Subcategories",
+   "depends_on": "eval:doc.source=='Wikisource' && doc.wiki_category",
+   "description": "Also take the Index pages of the category's subcategories, up to three levels down."
   },
   {
    "fieldname": "wiki_indexes",

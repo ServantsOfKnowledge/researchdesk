@@ -183,3 +183,51 @@ def test_a_pages_wikidata_item_is_read_from_its_page_props():
 	assert client(linked).wikidata_item("Author:X") == "Q42"
 	assert client(missing).wikidata_item("Author:Y") == ""
 	assert client(bare).wikidata_item("Author:Z") == ""
+
+
+def test_printed_page_numbers_come_from_the_pagelist():
+	assert ws.pagelist_labels("|Pages=<pagelist 1to3=roman 4=1 />", 7) == [
+		"i",
+		"ii",
+		"iii",
+		"1",
+		"2",
+		"3",
+		"4",
+	]
+	assert ws.pagelist_labels("<pagelist 1=Cover 2to3=– 4=1 8=highroman />", 10) == [
+		"Cover",
+		"",
+		"",
+		"1",
+		"2",
+		"3",
+		"4",
+		"I",
+		"II",
+		"III",
+	]
+	assert (
+		ws.pagelist_labels("no list here", 3) == ["1", "2", "3"] == ws.pagelist_labels("<pagelist />", 3)[:3]
+	)
+
+
+def test_a_category_can_be_read_with_its_subcategories():
+	top = {
+		"query": {
+			"categorymembers": [
+				{"ns": 252, "title": "Index:A.pdf"},
+				{"ns": 14, "title": "Category:Poems"},
+			]
+		}
+	}
+	sub = {
+		"query": {
+			"categorymembers": [{"ns": 252, "title": "Index:B.pdf"}, {"ns": 14, "title": "Category:Top"}]
+		}
+	}
+	# the subcategory points back at its parent: each category is read once
+	both = list(client(top, sub).indexes_in_category("Category:Top", subcategories=2))
+	assert both == ["Index:A.pdf", "Index:B.pdf"]
+	only = {"query": {"categorymembers": [{"ns": 252, "title": "Index:A.pdf"}]}}
+	assert list(client(only).indexes_in_category("Top")) == ["Index:A.pdf"]

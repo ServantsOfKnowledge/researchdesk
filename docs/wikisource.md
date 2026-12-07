@@ -17,6 +17,7 @@ Desk → Ingest Profiles → New, **Source: Wikisource**:
 |---|---|
 | **Wikisource Address** | `kn.wikisource.org`, for example |
 | **Category of Index Pages** | a category whose Index pages are the books (`Category:Books`) |
+| **Include Subcategories** | with a category, also take the Index pages of its subcategories, up to three levels down |
 | **Index Pages** | Index pages to take, one per line (`Index:Name.pdf`; the `Index:` can be left out). Used with, or instead of, a category |
 | **Every Index Page on This Wikisource** | tick to bring in every book on this Wikisource, for example all Kannada books on `kn.wikisource.org`; use *Max Items* to try a few first. A big Wikisource (English has tens of thousands) takes a long time and a lot of room: start small |
 | **Read Only Books Changed Since the Last Run** | tick for a library that keeps a Wikisource in step: a later run asks Wikisource what changed since the last one and reads only those books, plus any new book. A first run, or a gap of over about three weeks (Wikisource keeps its list of recent changes for about a month), reads everything |
@@ -33,6 +34,10 @@ pages in the background, like any other run.
 - **Page text** of the pages at the level you chose, from the transcription, as plain text
   (formatting templates are unwrapped, the others dropped, links give their words). The book's
   *Text source* says *Wikisource (proofread)* when every page taken was proofread, else *Wikisource*.
+- **Printed page numbers**: from the Index page's page list (`<pagelist 1to10=roman 11=1 />`), so a
+  page is cited as *p. iv* or *p. 12*, as printed, not as its scan number. Roman numbers (`roman`,
+  `highroman`), a number to count on from (`11=1`) and words or a dash for a page or range (`1=Cover`,
+  `2to3=–`) are read; without a page list the scan's page number is used.
 - **Page images**: drawn by Wikisource from the scan (Wikimedia Commons), in *Page & text* and in
   the book's [IIIF manifest](iiif.md). The book's page links to its Index page and the scan.
 - **Identifier**: `ws-<language>-<scan name>`, such as `ws-kn-Kanaka.pdf`.
@@ -96,7 +101,8 @@ indicators at the top. The figures are as of the last read, so they move when yo
 or the profile runs again (a book whose pages did not change is left as it is).
 
 In **Send to Wikisource**, each page's name is a link to that page on Wikisource, to look at or edit
-there.
+there, and on the portal a book from Wikisource has **Edit this page on Wikisource** beside its pages
+in *Page & text*.
 
 ## Complete a book, then give it back
 
