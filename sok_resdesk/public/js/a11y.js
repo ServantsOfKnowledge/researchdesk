@@ -79,22 +79,24 @@
 	function languageSwitch() {
 		const langs = I18N.languages || [];
 		if (langs.length < 2 || document.querySelector(".rd-langs")) return;
-		const wrap = document.createElement("div");
-		wrap.className = "rd-langs";
-		const id = "rd-lang-switch";
-		wrap.innerHTML = `<label class="rd-sr-only" for="${id}">${__("Language")}</label>
-			<select id="${id}" class="rd-langs__select"></select>`;
-		const select = wrap.querySelector("select");
-		langs.forEach((l) => {
-			const o = document.createElement("option");
-			o.value = l.code;
-			o.textContent = l.name;
-			o.lang = l.code;
-			select.appendChild(o);
-		});
-		select.value = langs.some((l) => l.code === I18N.lang) ? I18N.lang : "en";
-		select.addEventListener("change", async () => {
-			const lang = select.value;
+		const build = (id, extra) => {
+			const wrap = document.createElement("div");
+			wrap.className = "rd-langs" + (extra ? ` ${extra}` : "");
+			wrap.innerHTML = `<label class="${extra ? "" : "rd-sr-only"}" for="${id}">${__("Language")}</label>
+				<select id="${id}" class="rd-langs__select"></select>`;
+			const select = wrap.querySelector("select");
+			langs.forEach((l) => {
+				const o = document.createElement("option");
+				o.value = l.code;
+				o.textContent = l.name;
+				o.lang = l.code;
+				select.appendChild(o);
+			});
+			select.value = langs.some((l) => l.code === I18N.lang) ? I18N.lang : "en";
+			select.addEventListener("change", () => choose(select.value));
+			return wrap;
+		};
+		const choose = async (lang) => {
 			document.cookie = `preferred_language=${encodeURIComponent(lang)}; path=/; max-age=31536000; SameSite=Lax`;
 			try {
 				const body = new URLSearchParams({ lang });
@@ -107,8 +109,14 @@
 				/* the cookie alone is enough for visitors */
 			}
 			location.reload();
-		});
-		tools().appendChild(wrap);
+		};
+		tools().appendChild(build("rd-lang-switch"));
+		// on a phone the switch lives inside the folded menu, not beside it (resdesk.css)
+		const menu = document.querySelector(".navbar .navbar-collapse");
+		if (menu) {
+			menu.appendChild(build("rd-lang-switch-menu", "rd-langs--menu"));
+			document.querySelector(".navbar").classList.add("rd-has-menu-lang");
+		}
 	}
 
 	// Reading settings: text size, line spacing, letter and word spacing, colours. Each reader's

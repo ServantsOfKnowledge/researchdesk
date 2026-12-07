@@ -95,7 +95,7 @@ that gets in your way (see *Reporting a problem*).
 
 **Out of the box from Frappe**: the page's language and direction (`<html lang>`, right-to-left
 for Urdu), a main landmark, an accessible menu button on phones, and the portal in other
-languages (Frappe translations: a language switch at the top of the portal, when the library
+languages (Frappe translations: a language switch at the top of the portal, inside the menu on a phone, when the library
 offers Kannada or another language).
 
 ## Not yet

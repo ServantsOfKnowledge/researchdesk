@@ -298,7 +298,9 @@
 
 /* phones: the top bar on one row, the search on few lines, no duplicate count */
 @media (max-width: 700px) {
-	.navbar .rd-brand__name, .navbar .rd-langs { display: none; }
+	.navbar .rd-brand__name { display: none; }
+	.navbar.rd-has-menu-lang .rd-tools .rd-langs { display: none; }
+	.navbar .rd-langs.rd-langs--menu { display: flex; }
 	.rd-search__input { flex: 1; min-width: 0; }
 	.rd-search { position: relative; }
 	.rd-search .rd-search__input { padding-right: 56px; }
@@ -312,7 +314,8 @@
 	.rd-searchopts select { width: 100%; min-height: 40px; }
 }
 
-/* the language switch in the top bar (a11y.js) */
+/* the language switch in the top bar (a11y.js); on a phone a second copy sits inside the folded menu */
+.navbar .rd-langs--menu { display: none; align-items: center; gap: 8px; padding: 10px 0 4px; }
 .rd-tools { display: flex; align-items: center; gap: 8px; margin-left: auto; margin-right: 8px; }
 /* phones: name, tools, menu button, then the unfolded menu; wide screens: the tools after the menu */
 .navbar .rd-tools { order: 1; }
