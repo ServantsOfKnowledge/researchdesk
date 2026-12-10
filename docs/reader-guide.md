@@ -90,6 +90,12 @@ Not everything in the library is a book:
 Reading apps on a phone or an e-ink reader can browse and download from the library too: the
 address `/opds` (add it as a catalogue in KOReader, Thorium or similar).
 
+### List or icons
+
+Above the results, **List** and **Icons** switch how books are shown. *List* is the default: a small cover with the title, author,
+details and a snippet. *Icons* is a grid of larger covers, each with its title, author and year, so a page holds more books at a glance
+(two across on a phone). The choice is kept in your browser. Results of a search inside the text (matching pages) are always a list.
+
 ### Where the home page's links are
 
 The home page keeps to the search and the books. **Collections**, **Archives** and **Write to the library** (each only if the library has

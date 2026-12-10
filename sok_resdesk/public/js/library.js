@@ -165,6 +165,7 @@
 		} else {
 			$("#rd-hits").innerHTML = hits.map(state.mode === "pages" ? pageHit : bookHit).join("");
 		}
+		applyView();
 		renderPager(data.page || 1, data.total_pages || 0);
 		markBasket();
 	}
@@ -178,9 +179,9 @@
 			<a href="${h.url}" class="rd-hit__thumb" tabindex="-1" aria-hidden="true">${h.thumbnail ? `<img src="${esc(h.thumbnail)}" alt="" loading="lazy">` : ""}</a>
 			<div class="rd-hit__body">
 				<h3${lang(h.title, h.language)}><a href="${h.url}">${safeMarked(h.title_html)}</a></h3>
-				${h.alt_title && h.alt_title !== h.title ? `<div class="rd-muted">${esc(h.alt_title)}</div>` : ""}
+				${h.alt_title && h.alt_title !== h.title ? `<div class="rd-muted rd-hit__alt">${esc(h.alt_title)}</div>` : ""}
 				<div class="rd-hit__creators">${(h.creators || []).map(esc).join("; ")}</div>
-				<div class="rd-muted">${esc(meta)}${h.has_fulltext ? ` · <span class="rd-badge">${__("full text")}</span>` : ""}${lockBadge(h)} · <a href="${h.url}#rd-related">${__("Similar books")}</a></div>
+				<div class="rd-muted rd-hit__meta">${esc(meta)}${h.has_fulltext ? ` · <span class="rd-badge">${__("full text")}</span>` : ""}${lockBadge(h)} · <a href="${h.url}#rd-related">${__("Similar books")}</a></div>
 				${h.snippet ? `<p class="rd-snippet"${lang(h.snippet, h.language)}>${safeMarked(h.snippet)}</p>` : ""}
 			</div>
 			<button class="rd-save" data-id="${esc(h.item_id)}" type="button" title="${__("Add to my list")}" aria-label="${__("Add to my list")}">＋</button>
@@ -242,6 +243,21 @@
 		if (total <= 1) return ($("#rd-pager").innerHTML = "");
 		const btn = (p, label, dis) => `<button class="rd-btn" data-page="${p}" ${dis ? "disabled" : ""} type="button">${label}</button>`;
 		$("#rd-pager").innerHTML = `${btn(page - 1, __("← Previous"), page <= 1)} <span class="rd-muted">${__("Page {0} of {1}", [page, total])}</span> ${btn(page + 1, __("Next →"), page >= total)}`;
+	}
+
+	// List or Icons (a grid of covers): the reader's choice, kept in this browser; matching pages are always a list
+	const VIEW_KEY = "rd-hits-view";
+	function hitView() {
+		try {
+			return localStorage.getItem(VIEW_KEY) === "icons" ? "icons" : "list";
+		} catch (e) {
+			return "list";
+		}
+	}
+	function applyView() {
+		const view = hitView();
+		$("#rd-hits").classList.toggle("rd-hits--icons", view === "icons" && state.mode !== "pages");
+		document.querySelectorAll("#rd-viewswitch [data-hitview]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.hitview === view)));
 	}
 
 	function markBasket() {
@@ -316,6 +332,20 @@
 			run();
 			window.scrollTo({ top: 0, behavior: "smooth" });
 		});
+		const switcher = $("#rd-viewswitch");
+		if (switcher) {
+			switcher.addEventListener("click", (e) => {
+				const b = e.target.closest("[data-hitview]");
+				if (!b) return;
+				try {
+					localStorage.setItem(VIEW_KEY, b.dataset.hitview);
+				} catch (err) {
+					/* the choice then lasts until the page is left */
+				}
+				applyView();
+			});
+			applyView();
+		}
 		$("#rd-hits").addEventListener("click", (e) => {
 			const b = e.target.closest(".rd-save");
 			if (!b) return;

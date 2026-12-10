@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.157.0 (2026-12-10): List or icon view on the home page
+
+- **List or Icons.** The home page's results have a **List | Icons** switch: the list as before, or a grid of covers with title, author and
+  year, two across on a phone. Kept per browser; searches inside the text stay a list.
+
 ## 0.156.0 (2026-12-07): Send a whole book to Wikisource at once
 
 - **Send all in the background.** Send to Wikisource can send every page it found (up to 1,000), not just 25 at a time: after you confirm, the
