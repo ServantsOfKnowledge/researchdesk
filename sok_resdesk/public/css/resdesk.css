@@ -530,6 +530,9 @@ html[data-rd-colours="dark"] .web-footer, html[data-rd-colours="dark"] .web-foot
 html[data-rd-colours="dark"] .web-footer, html[data-rd-colours="dark"] .navbar-toggler { background: #121212 !important; }
 html[data-rd-colours="dark"] .rd-btn--primary { background: #8fd0bd; border-color: #8fd0bd; color: #0b1f1a; }
 html[data-rd-colours="dark"] .rd-btn, html[data-rd-colours="dark"] .rd input, html[data-rd-colours="dark"] .rd select, html[data-rd-colours="dark"] .rd textarea { background: #1c1c1c; color: #f2f2f2; }
+/* the pressed List / Icons button keeps enough contrast in every colour theme */
+html[data-rd-colours="contrast"] .rd-viewswitch .rd-btn[aria-pressed="true"] { background: #00449e; border-color: #00449e; color: #fff; }
+html[data-rd-colours="dark"] .rd-viewswitch .rd-btn[aria-pressed="true"] { background: #8fd0bd; border-color: #8fd0bd; color: #0b1f1a; }
 html[data-rd-colours="dark"] .rd mark { background: #6b5a00; }
 html[data-rd-colours="dark"] { --heading-color: #f2f2f2; --text-light: #e0e0e0; }
 html[data-rd-colours="dark"] :is(h1, h2, h3, h4, h5, h6, dt, strong, b, label, legend) { color: #f2f2f2; }
