@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.158.0 (2026-12-10): The documentation names the right menus
+
+- **Menu paths fixed.** The help pages said **Exchange → Connections**; the Desk's section is **Sharing**, so it is **Research Desk → Sharing →
+  Connections**. Every other menu path in the documentation now names the section a screen is in (for example **Research Desk → Running the
+  Library → Server**, **Research Desk → Portal → About Page**), and a test checks them against the Desk's sidebar so a renamed screen cannot leave
+  a page pointing nowhere.
+- **Wikisource and Wikimedia pages brought up to date** in the feature list, the roadmap and the technology page.
+
 ## 0.157.0 (2026-12-10): List or icon view on the home page
 
 - **List or Icons.** The home page's results have a **List | Icons** switch: the list as before, or a grid of covers with title, author and

@@ -31,7 +31,7 @@ For theses, research data, a university's own papers, lending-only or other rest
 
 - Everyone can **find** the book, see its details and cite it; the search shows no words of its text to a reader who is not approved.
 - A logged-in reader opens the book and sees **Ask to read this book**, with a box for why they need it. A guest is asked to log in first.
-- Staff (managers and cataloguers, the library's librarians) get an alert and decide in the Desk: **Research Desk → Access Requests**. Tick
+- Staff (managers and cataloguers, the library's librarians) get an alert and decide in the Desk: **Research Desk → Readers and Research → Access Requests**. Tick
   requests → **Actions → Approve / Decline**, or open one to set an **Approved Until** date and a **Note to the Reader**. The reader sees the decision on the book's page
   (Research Desk sends email only for account messages).
 - An approval is for one reader and one book. **Settings → Access & Sign-up → Days an Approval Lasts** sets how long approvals last
@@ -74,7 +74,7 @@ open to read and public.
 
 ## The site-wide setting
 
-Desk → Research Desk → **Settings** → *Access & Sign-up* → **Visitors Who Are Not Logged In**:
+Research Desk → Running the Library → **Settings** → *Access & Sign-up* → **Visitors Who Are Not Logged In**:
 
 | Setting | Use it for |
 |---|---|
@@ -167,7 +167,7 @@ Frappe emails a welcome link to set a password. Set up outgoing email first, in 
 Outgoing email** ([Sign-in email and sign-ups](sign-in-email.md)); without email, set the password in the User form and share it yourself, and use
 `--no-email`).
 
-**Approving requests:** Desk → Research Desk → *Readers* → **Reader Requests**. Open a request
+**Approving requests:** Research Desk → Readers and Research → **Reader Requests**. Open a request
 and set *Status* to *Approved* or *Rejected*, or tick several and use **Actions → Approve**.
 Approving gives the ResDesk Reader role and emails the person; rejecting (or setting back to
 Pending) removes it. Until approved, people can log in but see only what visitors see, with a

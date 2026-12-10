@@ -17,7 +17,7 @@ not in the browser.
 
 ## Connect your account
 
-Do this once. Staff: Research Desk → My archive.org Account. Depositors: the box on the deposit
+Do this once. Staff: Research Desk → Sharing → My archive.org Account. Depositors: the box on the deposit
 page. You need an archive.org account (free); the page shows your access key and secret key:
 
 1. Log in to archive.org.

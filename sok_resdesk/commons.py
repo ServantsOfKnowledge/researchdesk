@@ -56,7 +56,7 @@ def _missing(client, titles: list[str]) -> list[str]:
 
 def _problem(doc, path: str, account: str) -> str:
 	if not account:
-		return _("Connect your own Wikimedia account first (Research Desk → My Wikimedia Account).")
+		return _("Connect your own Wikimedia account first (Research Desk → Sharing → My Wikimedia Account).")
 	if doc.commons_file:
 		return _("Already sent to Commons as {0}.").format(doc.commons_file)
 	if doc.visibility == "Cleared only":

@@ -94,7 +94,7 @@ the [roadmap](roadmap.md).
 Instead of Koha harvesting, Research Desk can create and update biblios in Koha directly through
 Koha's REST API (Koha 23.11 or later), for one collection or everything, by hand or whenever a
 book is edited. It remembers each biblionumber, so later pushes update the same record. Set it up
-under **Research Desk → Push Targets**; see
+under **Research Desk → Sharing → Push Targets**; see
 [Pushing metadata to other systems](collections-and-metadata.md#koha).
 
 ## Option E: bring the library's catalogue in, link it, send the links back
@@ -104,7 +104,7 @@ or another system). Research Desk can read that catalogue, find which of its rec
 it already holds (scanned, on archive.org or in a repository), and give the library system the
 links to them, so its OPAC offers *Read online* on every book that has a digital copy.
 
-Desk → Research Desk → **Library Systems** → New:
+Research Desk → Sharing → **Library Systems** → New:
 
 ![A library system: where its records come from, its catalogue's record address, and where links go back](../sok_resdesk/public/images/guide/desk-library-system.png)
 

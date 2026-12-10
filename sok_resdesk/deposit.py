@@ -279,7 +279,7 @@ def submit(name: str) -> dict:
 	_tell(
 		_reviewers(),
 		_("New deposit to review: {0}").format(doc.title),
-		_("{0} deposited “{1}”. Review it in the Desk: Research Desk → Deposits.").format(
+		_("{0} deposited “{1}”. Review it in the Desk: Research Desk → Catalogue → Deposits.").format(
 			get_fullname(doc.depositor), doc.title
 		),
 	)

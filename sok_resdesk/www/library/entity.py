@@ -27,7 +27,7 @@ def get_context(context):
 	context.wikidata_url = wikidata.page_url(q)
 	context.books = by_book(notes)
 	context.count = len(notes)
-	# a person the catalogue's authors are matched to (Desk → Authorities): their books
+	# a person the catalogue's authors are matched to (Desk → Catalogue → Authorities): their books
 	from sok_resdesk.authority import creator_books
 
 	context.written = creator_books(q)

@@ -1,4 +1,4 @@
-"""Desk → Connections: every outside system Research Desk works with, by kind, in one place.
+"""Desk → Sharing → Connections: every outside system Research Desk works with, by kind, in one place.
 
 For each connection: what it does, whether it is switched on or connected (for me), who may use
 it, and where to open it. The catalogue is core/connections.py; this adds the live status.

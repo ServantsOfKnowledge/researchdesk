@@ -140,7 +140,7 @@ def to_marcxml_record(item: dict, base_url: str = "", with_namespace: bool = Fal
 	subject_ids = item.get("subject_ids") or {}
 	for s in item.get("subjects") or []:
 		lcsh = subject_ids.get(s)
-		if lcsh:  # matched to LCSH (Desk → Authorities): a controlled heading
+		if lcsh:  # matched to LCSH (Desk → Catalogue → Authorities): a controlled heading
 			fields.append(
 				_df(
 					"650",

@@ -577,7 +577,7 @@ creates a site with `developer_mode`, and prints next steps. See [Development](d
 ./upgrade.sh --main       # newest code on the main branch
 ```
 
-Or from the Desk (Research Desk → Server) with the updater helper on. See
+Or from the Desk (Research Desk → Running the Library → Server) with the updater helper on. See
 [Operations → Upgrading](operations.md#upgrading) and [Server](server.md#upgrading-from-the-desk).
 
 ## Uninstall

@@ -15,7 +15,7 @@ Books arrive with the **Source Collections** they have on archive.org (or in `me
 `ServantsOfKnowledge` or `KannadaUniversity`. **Collections** are yours: *Vachana literature*,
 *Epigraphy*, *Books for the Class 10 syllabus*. A book can be in any number of them.
 
-Create one at **Research Desk → Collections → + Add**. Give it a title; the web address
+Create one at **Research Desk → Catalogue → Collections → + Add**. Give it a title; the web address
 (`/library/collection/<address>`) is filled in from the title and keeps Kannada and other scripts.
 
 | Field | What it does |
@@ -75,7 +75,7 @@ You stay in charge of it:
 
 ## Editing catalogue details
 
-Open a book (**Research Desk → Items**) and edit the title, creators, subjects, date, document
+Open a book (**Research Desk → Catalogue → Items**) and edit the title, creators, subjects, date, document
 type and so on. Changes reach the portal and search within seconds.
 
 **Document Type** (Book, Periodical, Article, Thesis, Report, Manuscript, Map, Other) is guessed
@@ -91,7 +91,7 @@ files, but won't overwrite the details you corrected. Untick it to let the sourc
 Research Desk can read a book's table of contents from the OCR text of its contents pages, so
 readers can jump to a chapter and the catalogue gets more to describe the book with.
 
-**Read one book (staff).** Open the book (**Research Desk → Items**) → **Actions → Read the
+**Read one book (staff).** Open the book (**Research Desk → Catalogue → Items**) → **Actions → Read the
 Contents**. Research Desk looks through the first pages for one headed *Contents* (also *ವಿಷಯ ಸೂಚಿ*,
 *विषय सूची*, *பொருளடக்கம்* and the like), reads each line as *heading … page* (digits in any Indian
 script too), joins a heading wrapped over two lines, and works out which page image each printed page
@@ -147,7 +147,7 @@ differs, and subjects are added to the book's own, never replacing them.
 
 ## Exporting metadata
 
-**Research Desk → Exports → + Add**, choose a **Format** and **Which Books**, and save. Small
+**Research Desk → Sharing → Exports → + Add**, choose a **Format** and **Which Books**, and save. Small
 exports finish at once; big ones run in the background (watch them on **Background Jobs**). The
 file is attached to the export (**Download**) and kept private to staff. **Export Again** rebuilds it
 with current data.
@@ -183,7 +183,7 @@ on the Items list (exports exactly what the list is filtered to).
 2. Edit it in Excel, LibreOffice or Google Sheets. You can delete columns you aren't changing.
    Columns on the right (`source_collections`, `source`, `page_count`, `portal_url`,
    `source_url`) are for reference and are ignored on import.
-3. **Research Desk → Spreadsheet Imports → + Add**, attach the file, save, and press **Preview Changes**.
+3. **Research Desk → Bringing In → Metadata Imports → + Add**, attach the file, save, and press **Preview Changes**.
    The preview lists every book that will change and which columns, plus any problems (a year
    that isn't a number, an unknown visibility). Nothing is changed yet.
 4. Press **Apply Changes**. Changed books get *Keep My Edits* ticked.
@@ -195,7 +195,7 @@ describing before it is digitised); otherwise such rows are skipped.
 
 ## Pushing metadata to other systems
 
-A **Push Target** (**Research Desk → Push Targets**) sends book metadata to another system.
+A **Push Target** (**Research Desk → Sharing → Push Targets**) sends book metadata to another system.
 Every target starts with **Dry Run** on: runs work out and log exactly what would change without
 sending anything. Read the log, then untick Dry Run.
 

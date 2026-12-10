@@ -187,5 +187,5 @@
   }
  ],
  "title_field": "system_name",
- "description": "A library system (Koha or any other) whose catalogue is matched to the books here (Desk → Library Systems)."
+ "description": "A library system (Koha or any other) whose catalogue is matched to the books here (Desk → Sharing → Library Systems)."
 }

@@ -13,7 +13,7 @@ may turn it back on in their Notification Settings.
 
 ## Setting up outgoing email
 
-**Research Desk → Exchange → Connections → People and sign-in → Outgoing email.** Pick your
+**Research Desk → Sharing → Connections → People and sign-in → Outgoing email.** Pick your
 provider (it fills in the server, port and security), type the mailbox address and its password, and
 press **Save and send test**. The test goes to your own address and says in plain words what went
 wrong if it fails. The dialog says at each step what happened (*Saving…*, *Saved. Sending a test
@@ -88,7 +88,7 @@ Outgoing email**, press **Save and send test**, then look in **Email Queue** for
 
 ## Finding people who tried to sign up
 
-- **Users** (Desk → Users) lists every account, including ones that never set a password.
+- **Users** (Desk → Administration → Users) lists every account, including ones that never set a password.
 - **Reader Requests** lists sign-ups waiting for approval, with the email address.
 - **Email Queue** (search it in the Desk) shows the emails the library tried to send, to whom, and
   the error when one failed.

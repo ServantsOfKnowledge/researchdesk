@@ -9,7 +9,7 @@ move to Research Desk, or be searched and shared from it, without retyping a rec
 
 Put (or mount) the Calibre library folder under the library folder (`/library-source`, or a
 folder listed in `resdesk_library_roots`) and make an Ingest Profile like any folder source:
-Desk → Ingest Profiles → New, **Source: Folder or Server**, **Location** the library folder (the
+Desk → Bringing In → Ingest Profiles → New, **Source: Folder or Server**, **Location** the library folder (the
 one containing `metadata.db`). Research Desk notices the `metadata.db` and reads the library as
 Calibre does. **Run Ingest** catalogues every book.
 

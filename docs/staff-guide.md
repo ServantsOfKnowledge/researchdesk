@@ -309,7 +309,7 @@ afterwards.
 | Books from a Calibre library | a [Calibre library](calibre.md) read in place: details, covers, PDF text, other formats to download |
 | Books from repositories | DSpace, EPrints, any OAI-PMH repository, and [Wikisource](wikisource.md) |
 | Giving back to Wikimedia | each person connects their own [Wikimedia account](wikimedia.md); gifts to Wikidata, corrected Wikisource pages and photographs for Commons go under it |
-| Connections | **Exchange → Connections** lists every outside system by kind (archive.org, Wikimedia, library systems, repositories, e-readers, open standards, imports and exports) with what is on or connected for you and who may use it: [Connections](connections.md) |
+| Connections | **Sharing → Connections** lists every outside system by kind (archive.org, Wikimedia, library systems, repositories, e-readers, open standards, imports and exports) with what is on or connected for you and who may use it: [Connections](connections.md) |
 | Giving a book to the Internet Archive | connect your own archive.org account, then **Actions → Send to the Internet Archive** on a book; always public: [Giving a book to the Internet Archive](archive-upload.md) |
 | Library systems | a Koha or other catalogue matched to the books here |
 | Sharing metadata | the OAI-PMH provider, [IIIF manifests](iiif.md), the [OPDS](opds.md) catalogue, and pushes to Koha, Wikidata, archive.org, webhooks |
@@ -356,7 +356,7 @@ For a school or small library with no library system, Research Desk can lend boo
 
 ## Pages of your own
 
-For an organisation that wants the portal to be its website too, **Site Pages** (Research Desk → Setup, or `/app/rd-site-page`) holds pages you write yourself: about the organisation, a programme, how to take part, contact. Each page is at **`/p/`** followed by its address.
+For an organisation that wants the portal to be its website too, **Site Pages** (Research Desk → Portal → Site Pages, or `/app/rd-site-page`) holds pages you write yourself: about the organisation, a programme, how to take part, contact. Each page is at **`/p/`** followed by its address.
 
 | Part | What goes there |
 |---|---|
@@ -371,7 +371,7 @@ To make one of these pages the first thing visitors see, set *Home Page* in Webs
 
 ## The About page
 
-**About Page** (Research Desk → Setup, or `/app/rd-about-page`) is the introduction to your
+**About Page** (Research Desk → Portal → About Page, or `/app/rd-about-page`) is the introduction to your
 library at **`/about`**: what the library is, whose books these are, how to use it, and a big
 button to the library. It has a link in the portal's top bar, next to *Library*.
 
@@ -404,7 +404,7 @@ descriptions).
 1. **Settings → Portal → Portal Languages**: one language code a line, e.g. `kn` (Kannada),
    `hi` (Hindi), `ta` (Tamil), `te` (Telugu), `ml` (Malayalam), `mr` (Marathi), `sa` (Sanskrit).
    Save: the language switch appears on the portal.
-2. **Portal Translations** (Research Desk → Setup, or `/app/resdesk-translations`) lists every
+2. **Portal Translations** (Research Desk → Portal → Portal Translations, or `/app/resdesk-translations`) lists every
    phrase readers see, where it is used, and a column for each language. Type a translation; it
    is saved when you leave the box. **Only phrases still to translate** shows what is missing;
    the counts at the top say how much is left for each language.
@@ -584,7 +584,7 @@ buzzes as well. What Telegram receives is only "*a visitor sent a message*" and 
 
 The token is stored encrypted and only the super admin and managers with access to Settings can read
 or change it; it is never shown in the Desk's lists, logs or error messages. If it leaks, revoke it in
-@BotFather (`/revoke`) and paste the new one. **Desk → Connections → Telegram alert** shows whether it is
+@BotFather (`/revoke`) and paste the new one. **Desk → Sharing → Connections → Telegram alert** shows whether it is
 set up. A failed alert never loses a message: the message is already in the Desk. It is not used in
 Classified mode, which allows no outside connection.
 

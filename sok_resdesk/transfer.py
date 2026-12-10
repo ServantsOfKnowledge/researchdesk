@@ -96,7 +96,7 @@ def _records(names: list[str]):
 
 def build(fmt: str, names: list[str], stem: str = "export") -> tuple[str, bytes]:
 	if fmt in (CALIBRE, OFFLINE):
-		frappe.throw(_("This holds files: make it from Desk → Research Desk → Exports."))
+		frappe.throw(_("This holds files: make it from Research Desk → Sharing → Exports."))
 	root = base_url()
 	records = list(_records(names))
 	ext = FORMATS[fmt][0]
@@ -238,7 +238,7 @@ def quick_export(export_format: str, search=None, collection=None, filters=None)
 		names = select_items(search=search, filters=filters, everything=not (search or filters))
 	if len(names) > 2000:
 		frappe.throw(
-			_("{0} books is a lot for a direct download: use Desk → Research Desk → Exports.").format(
+			_("{0} books is a lot for a direct download: use Research Desk → Sharing → Exports.").format(
 				len(names)
 			)
 		)

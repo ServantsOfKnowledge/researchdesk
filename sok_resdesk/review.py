@@ -1,4 +1,4 @@
-"""The cataloguer's review queue (Desk → Review Queue): books whose records need a person's eye,
+"""The cataloguer's review queue (Desk → Catalogue → Review Queue): books whose records need a person's eye,
 with the most important questions first.
 
 Every night (and on *Scan now*) each published book is checked (core/review.py): no year or an

@@ -67,8 +67,8 @@ offline or sending to partners; `python3 scripts/docs_pdf.py` makes one from the
   Koha, VuFind, aggregators ◀── OAI-PMH / MARCXML / exports (MODS, Dublin Core, JSON-LD, EAD3)
   archive.org, Koha, Wikidata, webhooks ◀── push targets
   Wikidata, Wikisource, Commons ◀── each person's own Wikimedia account, after a review
-  Wikidata, VIAF, LCSH ⇄ Desk → Authorities (matches in; names and links given back)
-  Cataloguers ◀── Desk → Review Queue ◀── nightly checks of every record
+  Wikidata, VIAF, LCSH ⇄ Desk → Catalogue → Authorities (matches in; names and links given back)
+  Cataloguers ◀── Desk → Catalogue → Review Queue ◀── nightly checks of every record
   daily: new / changed / removed books from archive.org ──▶ Ingest jobs ──▶ mirrored collections
   Desk (one sidebar) → Server ◀── health, backups, alerts ──▶ updater helper (optional)
   USB sticks, phones, Kiwix ◀── offline copy (zip, ZIM) · Calibre library · the guide as EPUB
@@ -147,8 +147,8 @@ The seventeen records-office doctypes (audit event, department, clearance, item 
 | **RD Item** | one book/document | `item_id` (= IA identifier, the document name; for a repository's record, the profile's prefix and the record's own identifier), source (Internet Archive / Local / Repository / Wikisource / Library System), oai_identifier and remote_pdf (a repository's record and PDF), title, alt_title, creators (table), year, language (ISO 639-3), publisher, subjects (multi-select), collections (source), curated_collections, item_type (Book, Periodical, Article, Thesis, Report, Manuscript, Map, Audio, Video, Photograph, Other), lock_metadata ("Keep My Edits"), removed_from_source, licence, access, visibility (Public / Login to read / Login to find) and visibility_set_by, page_count, has_page_text, ark (archive.org's), persistent_id (this library's permanent ARK), ocr_quality and ocr_low_pages, ocr_languages (the languages to OCR it in), doi / doi_state (DataCite), details_pending (catalogued from its search record, full record and text still coming), reocr_state and pages_proofread (re-OCR and proofreading), page_order (page text matched to the page images by the scan data), preservation_status / preserved_on / preserved_version / preserved_bytes / fixity_checked_on, copies ("2 of 2 verified"), second_copy_status / second_copy_version / second_copy_on / second_copy_checked_on, served_from_copy, raw_metadata (JSON); for local material local_store, local_path, local_pdf, local_files, local_images (leaf images of a manuscript or photograph), local_thumb; manuscripts: ms_* (repository, shelfmark, material, script, leaves, dimensions, condition, scribe, date copied, contents, colophon, provenance) and leaf_labels; recordings: media_files, duration, leaf_times (the start and end seconds of each transcript segment); photographs: ph_* (taken on, place, event, people, depicts as Wikidata Q numbers, camera, GPS, dimensions, SHA-256 of the original) and commons_file / commons_sent_by / commons_sent_on; ia_sent_id / ia_sent_status (Queued, Uploading, On archive.org, Failed) / ia_sent_by / ia_sent_on / ia_sent_note (a book sent to archive.org); wiki_site, wiki_index and wiki_levels (a Wikisource book, and each of its pages' level there, one character a page); archival_unit (its place in the archival description) |
 | RD Item Creator | child table | creator → RD Creator, role, name_as_given |
 | RD Item Subject | child table | subject → RD Subject |
-| **RD Creator** | a person the books name | full_name, alt_name (romanised), sort name; matched on Desk → Authorities: Wikidata, VIAF, born, died, description, match (Proposed / Confirmed / No match), candidates |
-| **RD Review Flag** | a question about a record for a cataloguer (Desk → Review Queue) | book, check (no year, wrong-looking year, language, script, author, title, subjects, duplicate), detail, weight, status (Open / Fixed / Ignored), who answered and when |
+| **RD Creator** | a person the books name | full_name, alt_name (romanised), sort name; matched on Desk → Catalogue → Authorities: Wikidata, VIAF, born, died, description, match (Proposed / Confirmed / No match), candidates |
+| **RD Review Flag** | a question about a record for a cataloguer (Desk → Catalogue → Review Queue) | book, check (no year, wrong-looking year, language, script, author, title, subjects, duplicate), detail, weight, status (Open / Fixed / Ignored), who answered and when |
 | **RD Subject** | keyword / heading | subject_name, scheme; matched to LCSH: lcsh_id, heading, match, candidates |
 | **RD Ingest Profile** | *what* to ingest | source (archive.org, a folder or server, an OAI-PMH repository, Wikisource), include_media (recordings from archive.org), images_as_photographs (a folder of images is photographs, not a manuscript), scope (collection / query / identifiers), filter, max items, full text, schedule, keeping in step with archive.org (new, changed, removed; `synced_on`), portal collection; for a repository its address, set, identifier prefix and `harvested_until` |
 | **RD Wikimedia Account** | one person's own connection to Wikimedia | the person (record name), their Wikimedia username, when connected, the OAuth 2.0 access token (an encrypted Password field only that person can read or use), when last used |
@@ -219,7 +219,7 @@ The seventeen records-office doctypes (audit event, department, clearance, item 
 | **RD Server Task** | an upgrade, restart, resource preset, server backup, update check, log request or requirements install from the Server page, carried out by the updater helper | action, arguments (checked), status (Queued / Running / Succeeded / Failed / Cancelled), requested by, log, summary |
 
 The portal's translations are Frappe's own **Translation** records (language, phrase,
-translation), edited on Desk → Portal Translations (`translations.py`), so Frappe serves them to
+translation), edited on Desk → Portal → Portal Translations (`translations.py`), so Frappe serves them to
 templates and Python, and `website_context` sends the scripts' share to the browser
 (`window.RD_I18N`, used as `__()` by the portal scripts).
 
@@ -288,7 +288,7 @@ collection in Settings (`ia_upload_collection`); staff choose their own.
 
 ## The Connections screen
 
-`connections.py` and `core/connections.py` back **Desk → Exchange → Connections**: a catalogue of
+`connections.py` and `core/connections.py` back **Desk → Sharing → Connections**: a catalogue of
 every outside system (Internet Archive, Wikimedia, library systems, repositories and deposit,
 e-books and offline, open standards, import and export, webhooks) and, under *People and sign-in*,
 the outgoing email and the reader profiles. Each card carries what it does,

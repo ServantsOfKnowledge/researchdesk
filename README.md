@@ -53,7 +53,7 @@ cd researchdesk
 ```
 
 It prints the portal and Desk addresses and the administrator's password. Then choose what to
-ingest (Desk → Ingest Profiles, or `./resdesk.sh ingest`), and keep it current with
+ingest (Desk → Bringing In → Ingest Profiles, or `./resdesk.sh ingest`), and keep it current with
 `./upgrade.sh`. [Installation](docs/installation.md) · [Getting started](docs/getting-started.md) ·
 [Choosing & ingesting books](docs/ingesting.md)
 

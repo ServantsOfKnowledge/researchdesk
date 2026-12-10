@@ -44,7 +44,7 @@ def item_to_record(doc) -> dict:
 			else None
 		) or {}
 		alt_creators.append(c.get("alt_name") or "")
-		# the person's identifiers once matched (Desk → Authorities): exports and JSON-LD carry them
+		# the person's identifiers once matched (Desk → Catalogue → Authorities): exports and JSON-LD carry them
 		creator_ids.append({"wikidata": c.get("wikidata_id") or "", "viaf": c.get("viaf_id") or ""})
 	subject_ids = {}
 	if doc.subjects:
