@@ -11,7 +11,7 @@ Works with any language's Wikisource: `kn.wikisource.org` (Kannada), `sa.wikisou
 
 ## Bringing a Wikisource's books in
 
-Desk → Ingest Profiles → New, **Source: Wikisource**:
+Desk → Bringing In → Ingest Profiles → New, **Source: Wikisource**:
 
 | Field | Meaning |
 |---|---|
@@ -53,7 +53,7 @@ Catalogue* on the profile) reads it again regardless.
 
 When a book's Index page links its author to a Wikisource *Author* page (`[[Author:Name|Name]]`) and
 that page is linked to a Wikidata item, the author here is given that item as a **proposed** match
-(*Desk → Authorities*), with the Author page named in its description. Nothing is confirmed
+(*Desk → Catalogue → Authorities*), with the Author page named in its description. Nothing is confirmed
 automatically: a person looks at it and confirms it or says there is no match. An author who already has
 a Wikidata item, or was judged to have none, is left as they are. A book's own Wikidata item, where the
 Index gives one, is kept with its Index details in the book's raw record.

@@ -53,7 +53,7 @@ def fix_pages(pages: list[dict]) -> list[dict]:
 @frappe.whitelist(methods=["POST"])
 @rate_limit(limit=10, seconds=60)
 def convert_text(text: str, font: str = "Nudi / Baraha", direction: str = "a2u") -> str:
-	"""Staff tool (Desk → Convert Old Kannada Text): one text, to Unicode or back."""
+	"""Staff tool (Desk → Running the Library → Convert Old Kannada Text): one text, to Unicode or back."""
 	frappe.only_for(("System Manager", "SOK Super Admin", "ResDesk Manager", "ResDesk Cataloguer"))
 	code = rules.code_for(font)
 	if not code:

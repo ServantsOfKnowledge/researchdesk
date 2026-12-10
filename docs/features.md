@@ -61,7 +61,7 @@ folders, and Research Desk will:
 - show every book, photograph, manuscript and recording in any **IIIF** viewer (manifests and an
   image service with deep zoom), and offer the library in **e-reader apps** over **OPDS**
 - **give back to Wikimedia** under each person's own account: names and author links to
-  Wikidata, corrected pages to Wikisource, photographs to Commons, each reviewed before it is sent
+  Wikidata, corrected pages and new books to Wikisource, photographs and book scans to Commons, each reviewed before it is sent
 - **take the library away**: an offline copy of a collection for USB sticks, phones and **Kiwix**
   (ZIM), a small **Calibre** collection, and this documentation as one EPUB
 - fit the institution: tell the installer what kind it is (a small library, a research portal, an

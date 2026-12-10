@@ -8,7 +8,7 @@ about them, and send the identifiers along in MARC, JSON-LD and the other export
 
 Machines propose; people decide. Each author gets candidates with a score (how alike the names
 are, whether the candidate is a person, whether their dates fit the books); a cataloguer accepts
-one or none on Desk → Authorities. Only a near-certain match is accepted without a person, and
+one or none on Desk → Catalogue → Authorities. Only a near-certain match is accepted without a person, and
 only when the library switches that on.
 """
 

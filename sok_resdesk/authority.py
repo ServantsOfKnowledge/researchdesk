@@ -1,4 +1,4 @@
-"""Authority control (Desk → Authorities): the catalogue's authors matched to Wikidata people (and
+"""Authority control (Desk → Catalogue → Authorities): the catalogue's authors matched to Wikidata people (and
 through them VIAF), and its subjects to Library of Congress Subject Headings.
 
 In the background (nightly when Settings → Authorities says so, or *Find matches* on the page)
@@ -336,7 +336,7 @@ def merge(name: str, into: str) -> dict:
 @frappe.whitelist(methods=["POST"])
 @features.needs("authorities")
 def find(kind: str = "creator", limit: int = 200) -> dict:
-	"""Desk → Authorities → Find matches: look up the next names in the background."""
+	"""Desk → Catalogue → Authorities → Find matches: look up the next names in the background."""
 	frappe.only_for(EDITORS)
 	if kind not in KINDS:
 		frappe.throw(_("Unknown kind."))

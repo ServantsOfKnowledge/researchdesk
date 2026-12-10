@@ -15,7 +15,7 @@ proof of concept small and lets a large library grow its collection step by step
 
 ## Ingest profiles
 
-Desk → Research Desk → **Ingest Profiles**.
+Research Desk → Bringing In → **Ingest Profiles**.
 
 | Field | Meaning |
 |---|---|
@@ -246,8 +246,8 @@ For tens of thousands of books, read [Scaling to 50,000 books](scaling.md).
 ## Watching, pausing and stopping runs
 
 Each run's page shows progress and has **Pause** and **Stop** / **Stop Now**. A paused run keeps
-the books it hasn't done yet; **Resume** carries on with exactly those. Desk → Research Desk →
-**Background Jobs** shows every run, queued batch and scheduled profile in one place, with
+the books it hasn't done yet; **Resume** carries on with exactly those. Research Desk → Running the
+Library → **Background Jobs** shows every run, queued batch and scheduled profile in one place, with
 **Pause All** (carry on later with Resume All) and **Stop Everything**. See
 [Operations → Background jobs](operations.md#background-jobs-see-pause-and-stop-what-is-running).
 

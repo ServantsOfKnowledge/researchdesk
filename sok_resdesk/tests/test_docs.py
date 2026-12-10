@@ -220,3 +220,36 @@ def test_shell_scripts_run_on_macos_bash():
 			if re.search(r"\$[A-Za-z_][A-Za-z0-9_]*[^\x00-\x7F]", line):
 				bad.append(f"{path.name}:{n}")
 	assert not bad, f"Use ${{NAME}} before non-ASCII characters: {bad}"
+
+
+def test_menu_paths_in_the_docs_name_real_sections_and_screens():
+	"""A path such as 'Desk → Sharing → Connections' must be a section of the Desk sidebar and a screen in it
+	(core/sidebar.py): a renamed or moved screen cannot leave the documentation pointing nowhere."""
+	from sok_resdesk.core.sidebar import STRUCTURE
+
+	# the records-office app's screens, which join Running the Library (loaded from its file: it is another app)
+	spec = importlib.util.spec_from_file_location(
+		"governance_desk", ROOT / "governance" / "sok_resdesk_governance" / "core" / "desk.py"
+	)
+	desk = importlib.util.module_from_spec(spec)
+	spec.loader.exec_module(desk)
+	MENU = desk.MENU
+
+	sections = {e[1]: {c[0] for c in e[3]} for e in STRUCTURE if e[0] == "section"}
+	sections["Running the Library"] |= {m[0] for m in MENU}
+	names = "|".join(re.escape(s) for s in sorted(sections, key=len, reverse=True))
+	path = re.compile(
+		rf"\bDesk → ({names}) → \**([A-Z][A-Za-z &'.]*?)(?= →|\*\*|\)|,|:|`|\n|\.\s| and | or |\|)"
+	)
+	problems = []
+	for page in [*DOCS.glob("*.md"), ROOT / "README.md"]:
+		for section, screen in path.findall(_read(page)):
+			if screen.strip() not in sections[section]:
+				problems.append(f"{page.name}: {section} → {screen.strip()}")
+	assert not problems, "Menu paths that are not in the sidebar: " + "; ".join(problems)
+	assert "Desk → Research Desk" not in "".join(_read(p) for p in DOCS.glob("*.md")), (
+		"say Research Desk → Section → Screen"
+	)
+	assert "Exchange → " not in "".join(_read(p) for p in DOCS.glob("*.md")), (
+		"the Desk has no Exchange section: it is Sharing"
+	)

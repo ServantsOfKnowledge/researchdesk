@@ -61,7 +61,7 @@ a Procfile (`bench start`), with MariaDB, Redis and Meilisearch installed by Hom
 | **zimwriterfs** (optional, `zim-tools`) | packaging an offline copy as a ZIM file for Kiwix | found on the server's path | offline copies |
 | **Meilisearch client** (`search.py`) | a small wrapper, so another engine can replace Meilisearch | Settings → Search | search |
 | **jquery.ime** (MIT or GPL, Wikimedia; vendored in `public/vendor/jquery.ime`, with the input methods of 23 languages) | typing Kannada, Hindi, Tamil and others on any keyboard in search boxes and the proofreading text; loaded only when a reader turns it on. `scripts/gen_ime.py` refreshes it; a weekly check (`scripts/check_vendored.py`) says when a newer release exists | the reader's choice, kept in the browser (`ime.js`) | the portal |
-| **Sanchaya Kannada Font Converter** (GPL-3.0-or-later; vendored in `sok_resdesk/vendor/kannada_font_converter`, run as a separate program, not linked) | text typed in old fonts (Nudi, Baraha, ShreeLipi…) in a PDF, converted to Unicode so it can be searched | Settings → Convert Old Kannada Fonts in PDF Text; Desk → Convert Old Kannada Text | PDFs in old Kannada fonts |
+| **Sanchaya Kannada Font Converter** (GPL-3.0-or-later; vendored in `sok_resdesk/vendor/kannada_font_converter`, run as a separate program, not linked) | text typed in old fonts (Nudi, Baraha, ShreeLipi…) in a PDF, converted to Unicode so it can be searched | Settings → Convert Old Kannada Fonts in PDF Text; Desk → Running the Library → Convert Old Kannada Text | PDFs in old Kannada fonts |
 | **Portal front end** | Jinja templates with vanilla JavaScript and CSS (no framework, no build step): the readers, notes, proofreading, zoom viewer, media player | `public/js`, `public/css`, `www/library` | the portal |
 
 ## 3. Files and where they live
@@ -82,7 +82,7 @@ a Procfile (`bench start`), with MariaDB, Redis and Meilisearch installed by Hom
 |---|---|---|
 | **archive.org** (scrape, metadata and search APIs, S3 writes) | books: details, page text, images, PDFs; pushing corrected metadata | Ingest Profiles; Push Targets |
 | **Wikidata** (MediaWiki and Wikibase APIs) | authority matching, giving back names and author links, what notes are about, *depicts* on photographs | Settings → Catalogue; each person's own Wikimedia account |
-| **Wikisource** | books with their proofread pages; corrected pages sent back | Ingest Profiles; My Wikimedia Account |
+| **Wikisource** | books with their proofread pages and their progress; corrected pages, and the text of empty ones, sent back; new books started there | Ingest Profiles; My Wikimedia Account |
 | **Wikimedia Commons** | photographs, uploaded under the sender's own account | Item → Send to Wikimedia Commons |
 | **VIAF**, **Library of Congress (id.loc.gov)** | authors' VIAF numbers (through Wikidata); subject headings | Settings → Catalogue → Authorities |
 | **DataCite** | DOIs for chosen collections | Settings → Sharing |

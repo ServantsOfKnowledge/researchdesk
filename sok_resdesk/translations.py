@@ -1,4 +1,4 @@
-"""The portal in Kannada and other languages (Desk → Portal Translations).
+"""The portal in Kannada and other languages (Desk → Portal → Portal Translations).
 
 Every phrase readers see on the portal (in its pages, its scripts, and the library's own words:
 its name, tagline, About page and collections) is listed with a column for each language the
@@ -279,7 +279,7 @@ def _translations(lang: str) -> dict:
 
 @frappe.whitelist()
 def overview() -> dict:
-	"""Desk → Portal Translations: every phrase, with what it reads as in each portal language."""
+	"""Desk → Portal → Portal Translations: every phrase, with what it reads as in each portal language."""
 	frappe.only_for(MANAGERS)
 	langs = portal_languages()
 	names = dict(

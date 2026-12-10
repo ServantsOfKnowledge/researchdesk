@@ -10,7 +10,7 @@ the access the depositor chose.
 
 1. Settings → Features → **Repository deposit** is on by default; switch it off if the library
    does not take deposits (the pages and the review screen then go).
-2. Give each person who may deposit the role **ResDesk Depositor** (Desk → People & Roles). Library
+2. Give each person who may deposit the role **ResDesk Depositor** (Desk → Running the Library → People & Roles). Library
    staff (managers and cataloguers) can deposit too, for someone else.
 3. Optional: `resdesk_deposit_max_mb` in the site config sets the size limit of one file
    (default 1024 MB).

@@ -1,4 +1,4 @@
-"""Archival description (Desk → Archival Description; the portal's /library/archive).
+"""Archival description (Desk → Catalogue → Archival Description; the portal's /library/archive).
 
 An archive's papers are described as a hierarchy of units (fonds, series, file, item: ISAD(G),
 see core/archival.py), digitised items hang on the unit they belong to, and a fonds or collection

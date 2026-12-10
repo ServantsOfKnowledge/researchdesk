@@ -344,7 +344,7 @@ def wikidata_entity(record: dict, portal_url: str = "") -> dict:
 	for i, name in enumerate(record.get("creators") or []):
 		qid = (ids[i] if i < len(ids) else {}).get("wikidata")
 		if qid:
-			# the author matched to a person (Desk → Authorities): linked, with the name as printed
+			# the author matched to a person (Desk → Catalogue → Authorities): linked, with the name as printed
 			c = _claim(P["author"], "wikibase-entityid", _item(qid), src)
 			c["qualifiers"] = {
 				"P1545": [_snak("P1545", "string", str(i + 1))],
@@ -474,7 +474,7 @@ class WikidataClient:
 		return out["entity"]["id"]
 
 	def edit(self, qid: str, data: dict, summary: str) -> None:
-		"""Add labels, aliases or statements to an item (Desk → Authorities → Give back)."""
+		"""Add labels, aliases or statements to an item (Desk → Catalogue → Authorities → Give back)."""
 		out = self._post(
 			action="wbeditentity",
 			id=qid,

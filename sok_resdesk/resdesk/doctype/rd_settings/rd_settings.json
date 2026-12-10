@@ -1120,7 +1120,7 @@
    "fieldtype": "Check",
    "label": "Find Authority Matches Nightly",
    "default": "0",
-   "description": "Each night, look up 300 more authors on Wikidata and 300 subjects in the Library of Congress Subject Headings, and propose matches on Desk → Authorities (the names with most books first)."
+   "description": "Each night, look up 300 more authors on Wikidata and 300 subjects in the Library of Congress Subject Headings, and propose matches on Desk → Catalogue → Authorities (the names with most books first)."
   },
   {
    "fieldname": "authority_auto_accept",
@@ -1326,7 +1326,7 @@
    "fieldtype": "Check",
    "label": "Only Pages Their Proofreaders Released",
    "default": "1",
-   "description": "Put a page in a set only when everyone who proofread or validated it released their corrections under an open licence (Research Desk → My Release for Ground Truth) that the set's licence can carry. Untick only for libraries whose proofreaders have agreed in writing."
+   "description": "Put a page in a set only when everyone who proofread or validated it released their corrections under an open licence (Research Desk → Readers and Research → My Release for Ground Truth) that the set's licence can carry. Untick only for libraries whose proofreaders have agreed in writing."
   },
   {
    "fieldname": "column_break_gt",
@@ -1665,7 +1665,7 @@
    "fieldtype": "Section Break",
    "label": "Server & Updates",
    "collapsible": 1,
-   "description": "Updates, backups and alerts. The Server page (Research Desk → Server) shows the state of each part and, with the updater helper turned on, upgrades and restarts from the Desk.",
+   "description": "Updates, backups and alerts. The Server page (Research Desk → Running the Library → Server) shows the state of each part and, with the updater helper turned on, upgrades and restarts from the Desk.",
    "permlevel": 1
   },
   {

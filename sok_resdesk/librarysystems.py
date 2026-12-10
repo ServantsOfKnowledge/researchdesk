@@ -1,5 +1,5 @@
 """A library system's catalogue (Koha, Evergreen, SOUL, e-Granthalaya…) matched to the books here,
-and the links sent back (Desk → Library Systems).
+and the links sent back (Desk → Sharing → Library Systems).
 
 1. **Import**: the system's records come as a MARC file (MARCXML or ISO 2709, Koha → Tools →
    Export catalog) or over its OAI-PMH server (``marc21``); each is kept as an RD Library

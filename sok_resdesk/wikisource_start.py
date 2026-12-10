@@ -50,7 +50,7 @@ def _pdf(doc) -> str:
 
 def _problem(doc, path: str, account: str) -> str:
 	if not account:
-		return _("Connect your own Wikimedia account first (Research Desk → My Wikimedia Account).")
+		return _("Connect your own Wikimedia account first (Research Desk → Sharing → My Wikimedia Account).")
 	if doc.wiki_index:
 		return _("This book is already on Wikisource: {0}.").format(doc.wiki_index)
 	if doc.commons_file:

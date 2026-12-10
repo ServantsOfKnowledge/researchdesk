@@ -128,5 +128,5 @@
  "links": [],
  "title_field": "label",
  "track_changes": 0,
- "description": "A question about a catalogue record for a cataloguer (Desk → Review Queue)."
+ "description": "A question about a catalogue record for a cataloguer (Desk → Catalogue → Review Queue)."
 }

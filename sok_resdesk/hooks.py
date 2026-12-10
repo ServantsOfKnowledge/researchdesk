@@ -226,7 +226,7 @@ scheduler_events = {
 		"sok_resdesk.datacite.daily",
 		# authors and subjects matched to Wikidata / LCSH, when Settings → Authorities says so
 		"sok_resdesk.authority.nightly",
-		# records that need a cataloguer's eye (Desk → Review Queue)
+		# records that need a cataloguer's eye (Desk → Catalogue → Review Queue)
 		"sok_resdesk.review.nightly",
 		# the search engine's record of finished tasks, kept to the last week
 		"sok_resdesk.search_queue.daily",

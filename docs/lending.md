@@ -26,7 +26,7 @@ Cataloguers and Managers work the lending screens. Readers see only their own pa
 
 ## Member categories
 
-Desk → Members and Lending → **Member Categories**. A category holds the rules for the people in it, for
+Desk → Circulation → Members and Lending → **Member Categories**. A category holds the rules for the people in it, for
 example *Student*, *Teacher*, *Staff*:
 
 | Rule | What it does |
@@ -51,7 +51,7 @@ Statuses: **Active**, **Expired** (past the end date; set again by giving a late
 
 ### Loading a roster
 
-To load all the students or staff at once, use Frappe's **Data Import** (Desk → Data Import) on *RD Patron*:
+To load all the students or staff at once, use Frappe's **Data Import** (Desk → Administration → Data Import) on *RD Patron*:
 one row per person with *full name*, *category*, *status* (**Listed**), *institution id*, and a *date of birth*
 and/or *email* (these are what the person types to prove who they are). Include *valid until* if the
 membership ends on a set date.
@@ -65,7 +65,7 @@ the card.
 - **On the roster and the date of birth matches:** they are a member at once: active membership, the Reader
   role, a digital card on **My library**.
 - **Anything else** (no date given, a different one, the number is not on the roster, or the email alone matches
-  the roster): they get an account and a *Pending* membership. A **manager** opens the member (Desk → Members),
+  the roster): they get an account and a *Pending* membership. A **manager** opens the member (Desk → Circulation → Members),
   looks at the photo of the ID card, and presses **Approve** or **Turn Down**. Managers get an alert in the Desk
   bell when someone is waiting.
 

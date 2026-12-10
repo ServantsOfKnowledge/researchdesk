@@ -1,4 +1,4 @@
-"""Each person's own Wikimedia account (Desk → My Wikimedia Account).
+"""Each person's own Wikimedia account (Desk → Sharing → My Wikimedia Account).
 
 What Research Desk gives back to Wikidata and Wikisource is sent under the account of the person
 who sends it, so Wikimedia's histories credit them and its rules (no shared accounts; a page is
@@ -104,7 +104,7 @@ def need_account(user: str | None = None) -> str:
 	token = token_for(user or frappe.session.user)
 	if not token:
 		frappe.throw(
-			_("Connect your own Wikimedia account first (Research Desk → My Wikimedia Account)."),
+			_("Connect your own Wikimedia account first (Research Desk → Sharing → My Wikimedia Account)."),
 			title=_("Not connected"),
 		)
 	return token

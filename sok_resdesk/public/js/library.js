@@ -1,7 +1,7 @@
 // Research Desk search page. Vanilla JS, no build step.
 (function () {
 	const $ = (sel) => document.querySelector(sel);
-	// the portal's words in the reader's language (a11y.js; Desk → Portal Translations)
+	// the portal's words in the reader's language (a11y.js; Desk → Portal → Portal Translations)
 	const __ = window.rdT || ((s) => s);
 	const FACET_LABELS = {
 		curated: __("Collection"),

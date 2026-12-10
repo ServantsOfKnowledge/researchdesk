@@ -3,7 +3,7 @@
 Anyone signed in can describe themselves (a person or an organisation), say whether they would
 like to help as a reviewer or proofreader, and say what support they may need (blindness, low
 vision and so on). The support details are private to the person and the library's managers.
-Managers see it all in Desk → Reader Profiles and can give a volunteer the role.
+Managers see it all in Desk → Portal → Reader Profiles and can give a volunteer the role.
 """
 
 from __future__ import annotations

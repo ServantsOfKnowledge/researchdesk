@@ -11,7 +11,7 @@ record and its PDF there. Research Desk keeps the catalogue entry and the text.
 
 ## Setting it up
 
-Desk → Research Desk → **Ingest Profiles** → New, and choose **Source: Repository (OAI-PMH)**.
+Research Desk → Bringing In → **Ingest Profiles** → New, and choose **Source: Repository (OAI-PMH)**.
 
 | Field | Meaning |
 |---|---|

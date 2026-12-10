@@ -156,7 +156,7 @@ new install, Docker or native; `./resdesk.sh move-to user@host` does both over S
 
 ## Background jobs: see, pause and stop what is running
 
-Desk → Research Desk → **Background Jobs** (`/app/resdesk-jobs`) shows everything Research Desk
+Research Desk → Running the Library → **Background Jobs** (`/app/resdesk-jobs`) shows everything Research Desk
 is doing in the background and refreshes every 5 seconds:
 
 | Section | Shows | Controls |
@@ -312,7 +312,7 @@ first. Releases that change the search index say so at the end. Then run
 
 ## Changing settings
 
-Desk → Research Desk → **Settings**. Changes apply as soon as you save. **Test Search Engine**
+Research Desk → Running the Library → **Settings**. Changes apply as soon as you save. **Test Search Engine**
 checks the connection and (re)applies index settings; **Rebuild Search Index** queues a full
 rebuild; **Apply Access Rules** re-applies the access rules to books already in the catalogue.
 
@@ -496,7 +496,7 @@ Every setting:
 
 | Setting | What it does |
 |---|---|
-| Find Authority Matches Nightly | Each night, look up 300 more authors on Wikidata and 300 subjects in the Library of Congress Subject Headings, and propose matches on Desk → Authorities (the names with most books first). |
+| Find Authority Matches Nightly | Each night, look up 300 more authors on Wikidata and 300 subjects in the Library of Congress Subject Headings, and propose matches on Desk → Catalogue → Authorities (the names with most books first). |
 | Accept Near-Certain Matches | Accept a match without a person when it is near-certain: one person on Wikidata with the same name, dates that fit the books, and no other candidate close. Everything else waits for a cataloguer. |
 
 ### Search
@@ -539,7 +539,7 @@ Every setting:
 | Setting | What it does |
 |---|---|
 | Licence for Ground Truth | Under which licence the library shares its corrected texts. Until one is chosen, sets are made for the library's own use only and none can be put on the portal. CC0: no conditions; CC-BY: credit; CC-BY-SA: credit and share alike. Choices: *CC0-1.0*, *CC-BY-4.0*, *CC-BY-SA-4.0*. |
-| Only Pages Their Proofreaders Released | Put a page in a set only when everyone who proofread or validated it released their corrections under an open licence (Research Desk → My Release for Ground Truth) that the set's licence can carry. Untick only for libraries whose proofreaders have agreed in writing. |
+| Only Pages Their Proofreaders Released | Put a page in a set only when everyone who proofread or validated it released their corrections under an open licence (Research Desk → Readers and Research → My Release for Ground Truth) that the set's licence can carry. Untick only for libraries whose proofreaders have agreed in writing. |
 | Credit Line | How reusers should credit the set, e.g. <i>Servants of Knowledge and its volunteer proofreaders</i>. |
 | Name the Proofreaders | Put each page's proofreader and validator (their full names, never their emails) in the set's manifest. Ask them first. |
 
@@ -667,7 +667,7 @@ login. Readers can also sign up themselves, or be added with
 | `install.sh` says Docker isn't running | start Docker Desktop and wait for "Engine running" |
 | Build fails with network errors | check your internet connection and re-run `./install.sh`; it resumes |
 | Port 8080 already in use | set `HTTP_PORT=8090` in `.env`, re-run `./install.sh` |
-| Portal shows "Search is temporarily unavailable" | `./resdesk.sh logs meilisearch`; then Desk → Settings → **Test Search Engine** |
+| Portal shows "Search is temporarily unavailable" | `./resdesk.sh logs meilisearch`; then Desk → Running the Library → Settings → **Test Search Engine** |
 | An ingest run stays *Queued* | the worker isn't running: `./resdesk.sh restart`, check `./resdesk.sh logs queue` |
 | A run is *Interrupted* | workers restarted mid-run: it carries on by itself; if not, **Carry On** on the run (books already done are skipped) |
 | A run's count stops moving | look at its log: *BOOK LIMIT* (raise the limit, then **Carry On**), *No space left on device* (free disk space, then **Retry Failed Books**), or nothing queued (it carries on by itself within 15 minutes) |

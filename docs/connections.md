@@ -1,6 +1,6 @@
 # Connections: everything Research Desk shares with other systems
 
-**Research Desk → Exchange → Connections** lists every outside system the library works with, by
+**Research Desk → Sharing → Connections** lists every outside system the library works with, by
 kind. For each one it says what it does, whether it is on or connected *for you*, who may use it,
 and gives the buttons that open the right screen. Nothing is hidden: a connection your role does not
 use is shown greyed out, so you know it exists and whom to ask.

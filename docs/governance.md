@@ -7,7 +7,7 @@ see what, and who did see what**. Everything here belongs to the *governance edi
 
 ![Governance Mode: the decision on every request, offices read downward, the audit chain, and where it is enforced](../sok_resdesk/public/images/governance.svg)
 
-**Governance Mode** is in Desk → Research Desk → **Settings** → *Government and institutional use*.
+**Governance Mode** is in Research Desk → Running the Library → **Settings** → *Government and institutional use*.
 Only an administrator (System Manager or SOK Super Admin) can change it. The box is shown on every install but does nothing on a standard one.
 
 This page is the whole design. [What you get](#what-you-get) and [Setting it up](#setting-it-up)
@@ -33,7 +33,7 @@ your legal and records officers.
 
 0. **Install the governance edition**: `./install.sh --edition governance`, or `RESDESK_EDITION=governance` in `.env` and `./upgrade.sh`. The Security Officer and Records Officer roles below exist only on this edition.
 1. **Switch on** Governance Mode (Settings → *Government and institutional use*).
-2. **Departments** (Desk → Research Desk → Running the Library): enter the tree, top first. Each
+2. **Departments** (Research Desk → Running the Library): enter the tree, top first. Each
    office has the office it reports to. A super admin keeps this.
 3. **Security officers**: give the role **ResDesk Security Officer** to the people who will grant
    clearances (People & Roles).
@@ -120,7 +120,7 @@ the request came from.
 
 **It cannot be edited or deleted** from the Desk or the portal, and every line carries a hash of the
 line before it, keyed with a secret that is kept outside the database. If a line is changed, or
-removed, directly in the database, **Check the log** (Desk → Research Desk → **Audit Log**) says at
+removed, directly in the database, **Check the log** (Research Desk → Running the Library → **Audit Log**) says at
 which line the chain breaks. The same check is `sok_resdesk_governance.audit.verify`. Lines are written under a
 short database lock, so the order is the order of the numbers; a reader is never stopped because the
 log could not be written (that failure shows once a minute in the Error Log).
@@ -138,7 +138,7 @@ for the log is on the [roadmap](roadmap.md).
 
 ### Retention and legal holds
 
-Desk → Research Desk → Running the Library: **Retention Rules**, **Legal Holds**, **Disposals**.
+Research Desk → Running the Library: **Retention Rules**, **Legal Holds**, **Disposals**.
 These need the role **ResDesk Records Officer**; they do not depend on Governance Mode (the department
 choices only mean something with it). Research Desk **never disposes of anything on its own**.
 
@@ -176,7 +176,7 @@ backup and the approval seriously.
 
 ### File register
 
-Desk → Research Desk → Running the Library → **File Register**. A **file** is what an office keeps
+Research Desk → Running the Library → **File Register**. A **file** is what an office keeps
 together: it has a number (the department's own, for example `ED 12 SLB 2026`, or `F-2026-00001` if
 left empty; numbers starting `F-` are Research Desk's own), a subject, a level and a department, where it is (*Place*), who has it, the records in
 it, and its movements. It works for paper files and for digital ones.
@@ -255,7 +255,7 @@ cleared before the key can be saved.
 
 ### Disclosure requests and redaction
 
-Desk → Research Desk → Running the Library → **Disclosure Requests**. For a request to see records (a
+Research Desk → Running the Library → **Disclosure Requests**. For a request to see records (a
 right-to-information application, a court or audit request, an internal one). Only the records
 officer (and the Super Admin) work with them.
 
@@ -393,7 +393,7 @@ Setting it up:
    a long random secret (at least 32 characters) in its `.env` and restart. It is written to the site configuration
    (`resdesk_mirror`, `resdesk_mirror_token`), outside the Desk, so no one there can change it. It must
    be reached over HTTPS.
-2. **Main system**: Desk → Research Desk → **Push Targets** → new, *Send To* **Public mirror**,
+2. **Main system**: Research Desk → Sharing → **Push Targets** → new, *Send To* **Public mirror**,
    the mirror's address and the same token. **Test Connection**, then leave Dry Run on for a first
    run, look at the log, and untick it. Tick *Send Changes Automatically* to send each change within
    a minute.

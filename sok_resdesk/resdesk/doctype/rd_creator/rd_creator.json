@@ -81,7 +81,7 @@
    "options": "\nProposed\nConfirmed\nNo match",
    "in_list_view": 1,
    "in_standard_filter": 1,
-   "description": "Matched to a person on Wikidata on Desk → Authorities: Proposed (a candidate to look at), Confirmed, or No match (none of the candidates)."
+   "description": "Matched to a person on Wikidata on Desk → Catalogue → Authorities: Proposed (a candidate to look at), Confirmed, or No match (none of the candidates)."
   },
   {
    "fieldname": "matched_by",

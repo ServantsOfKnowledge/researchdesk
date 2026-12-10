@@ -1,4 +1,4 @@
-"""Giving back to the authorities (Desk → Authorities → Give back).
+"""Giving back to the authorities (Desk → Catalogue → Authorities → Give back).
 
 What the library has learned while matching its authors becomes edits for Wikidata: people's
 names in the scripts of the library's books, and "author" links on the library's book items
@@ -133,7 +133,7 @@ def build_plan() -> dict:
 
 @frappe.whitelist()
 def plan() -> dict:
-	"""Desk → Authorities → Give back: the edits worked out (or none yet), and the last send."""
+	"""Desk → Catalogue → Authorities → Give back: the edits worked out (or none yet), and the last send."""
 	frappe.only_for(EDITORS)
 	p = frappe.cache.get_value(PLAN_KEY) or {}
 	edits = p.get("edits") or []
@@ -202,7 +202,7 @@ def send(target: str) -> dict:
 @features.needs("authorities")
 def send_mine() -> dict:
 	"""Send the edits to Wikidata as me: under my own Wikimedia account, so Wikidata's history
-	credits me. Needs the account connected (Research Desk → My Wikimedia Account)."""
+	credits me. Needs the account connected (Research Desk → Sharing → My Wikimedia Account)."""
 	frappe.only_for(EDITORS)
 	from sok_resdesk import wikimedia
 

@@ -63,7 +63,7 @@ take seconds. At the end, answer **Y** to load 20 sample Kannada books.
 ## 4. Add your logo
 
 A new install starts with the Servants of Knowledge logo, on the portal, in the Desk and on the help
-pages (and so in the help pictures). To use your own: Desk → Research Desk → **Settings** → *Logo & Branding* → **Logo** → upload a PNG or SVG
+pages (and so in the help pictures). To use your own: Research Desk → Running the Library → **Settings** → *Logo & Branding* → **Logo** → upload a PNG or SVG
 (a wide logo about 400×120 px works well) → **Save**. It appears on the portal home page and top
 bar, on the login page, and in the Desk. Add a square **Icon** too (e.g. just the emblem of your
 logo): it is used for the browser tab and the Research Desk icon in the Desk, where a wide logo
@@ -125,7 +125,7 @@ Outgoing email** (Resend, Gmail and others are listed). See [Sign-in email and s
 ./resdesk.sh help        # everything else
 ```
 
-Research Desk also backs itself up every night. **Research Desk → Server** in the Desk shows the
+Research Desk also backs itself up every night. **Research Desk → Running the Library → Server** in the Desk shows the
 backups (download one now and then, and keep it somewhere else), whether every part is working,
 and alerts you when something isn't.
 
@@ -140,7 +140,7 @@ If anything goes wrong, the script prints the two commands that take you back to
 previous version. See [Operations → Upgrading](operations.md#upgrading).
 
 Rather do it from the browser? Run `./resdesk.sh updater on` once; after that a System Manager
-can upgrade (and restart parts) from **Research Desk → Server**, and watch it happen
+can upgrade (and restart parts) from **Research Desk → Running the Library → Server**, and watch it happen
 ([Server](server.md#upgrading-from-the-desk)).
 
 Having trouble? See [Operations → Troubleshooting](operations.md#troubleshooting).

@@ -145,6 +145,7 @@
 - [x] Books from Wikisource, with their proofread page text and images (0.48)
 - [x] Each person's own Wikimedia account (OAuth 2.0, encrypted, never shared): gifts to Wikidata under it (0.49)
 - [x] Proofread and validated pages sent back to Wikisource after a diff review, with conflict and licence checks (0.50)
+- [x] Wikisource, the whole way round: every page's progress kept and shown (0.148); a book started on Wikisource, its scan to Commons and its Index page made (0.149); a whole language taken in with a worklist of books to proofread (0.150); only the books that changed read again, with alerts to proofreaders (0.151); corrections fitted into formatted pages (0.152); authors proposed a Wikidata match (0.153); printed page numbers, subcategories and a link to each page (0.154); a whole book sent in the background (0.156), and empty or missing pages filled from the book's text (0.147)
 - [x] Calibre libraries as a source (catalogue and download, read in place) and a small Calibre collection out (0.51, 0.52)
 - [x] Repository deposit: people give their own work, a reviewer accepts it, with licences and embargoes (0.53)
 - [x] Manuscripts and palm leaves: leaf labels, transcription from blank, folders of leaf images (0.54)

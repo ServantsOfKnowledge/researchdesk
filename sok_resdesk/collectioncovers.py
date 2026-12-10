@@ -1,4 +1,4 @@
-"""Collection covers from archive.org (Desk → Collections; Get Image from archive.org).
+"""Collection covers from archive.org (Desk → Catalogue → Collections; Get Image from archive.org).
 
 A collection that mirrors an archive.org collection gets that collection's own picture (the logo
 its curators uploaded, or the one archive.org shows), saved here so the portal never depends on

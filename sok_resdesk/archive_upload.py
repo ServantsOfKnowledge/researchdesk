@@ -1,7 +1,7 @@
 """Item → Send to the Internet Archive: a book given to archive.org under the sender's own account.
 
 A person with an archive.org account (library staff, or a depositor sending their own accepted
-deposit) connects its access keys once (Desk → My archive.org Account, or the deposit page), then
+deposit) connects its access keys once (Desk → Sharing → My archive.org Account, or the deposit page), then
 sends a book from here. Nothing is sent without a review: the plan shows the archive.org
 identifier, the collection, the account, the details and the files that go. What is sent is always
 public (Research Desk never makes a dark or hidden item), so only books that are public here, with
@@ -206,7 +206,7 @@ def _problem(doc, files, keys, identifier: str, collection: str, account: str) -
 	if account.startswith("target:") and not _is_staff():
 		return _("Only library staff send under a shared account.")
 	if not keys:
-		return _("Connect your archive.org account first (Research Desk → My archive.org Account).")
+		return _("Connect your archive.org account first (Research Desk → Sharing → My archive.org Account).")
 	if ia.identifier_problem(identifier):
 		return _(ia.identifier_problem(identifier))
 	if ia.collection_problem(collection):
