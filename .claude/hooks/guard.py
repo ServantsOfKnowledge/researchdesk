@@ -5,7 +5,8 @@ Blocks (exit 2, the reason goes back to Claude):
   - git push that forces, deletes, pushes tags, targets anything but main, or carries more than one
     release (each commit message starting with a version number is one release);
   - a push whose commit fails scripts/prepush.sh (checked in a clean export of that commit);
-  - a commit message with Co-Authored-By / Claude-Session trailers, or a change of author to Claude.
+  - a commit message with Co-Authored-By / Claude-Session trailers, or a change of author to Claude;
+  - a commit or push while git's own identity, or a commit's author or committer, is Claude.
 Everything else passes. Rules: CLAUDE.md.
 """
 
@@ -51,6 +52,14 @@ def check_commit(command, rest):
 	for bad in ("co-authored-by", "claude-session", "--reset-author", "noreply@anthropic.com"):
 		if bad in low:
 			block(f"commits are authored as omshivaprakash with no Claude trailers ({bad!r} found).")
+	# the identity git will actually use: a fresh machine may default to Claude
+	for var in ("GIT_AUTHOR_IDENT", "GIT_COMMITTER_IDENT"):
+		ident = git("var", var).stdout.lower()
+		if "noreply@anthropic.com" in ident or re.match(r"claude\b", ident):
+			block(
+				"git identity here is Claude; first run: git config user.name omshivaprakash && "
+				"git config user.email omshivaprakash@gmail.com"
+			)
 
 
 def check_config(segment, rest):
@@ -91,8 +100,13 @@ def check_push(segment, rest):
 	sha = git("rev-parse", "--verify", f"{src}^{{commit}}").stdout.strip()
 	if not sha:
 		block(f"cannot find {src!r}.")
-	# one release per push: the Release workflow tags only the version at main's head
 	rng = "origin/main.." + sha
+	# no commit leaves authored or committed as Claude, whatever the command said
+	idents = git("log", "--format=%h %ae %ce", rng).stdout.lower().splitlines()
+	bad = [line.split()[0] for line in idents if "noreply@anthropic.com" in line]
+	if bad:
+		block(f"{len(bad)} commit(s) carry Claude as author or committer ({', '.join(bad[:5])}).")
+	# one release per push: the Release workflow tags only the version at main's head
 	subjects = git("log", "--format=%s", rng).stdout.splitlines()
 	releases = [s for s in subjects if re.match(r"^\d+\.\d+\.\d+[:\s]", s)]
 	if len(releases) > 1:
