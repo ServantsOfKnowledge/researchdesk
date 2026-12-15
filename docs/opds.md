@@ -1,7 +1,7 @@
 # OPDS: the library in an e-reader app
 
 OPDS is the catalogue format e-reader apps understand. Point KOReader, Thorium, Moon+ Reader,
-Aldiko, Librera or any other OPDS reader at the library and browse and download books on a phone,
+Lector, Aldiko, Librera or any other OPDS reader at the library and browse and download books on a phone,
 tablet or e-ink reader, with no browser.
 
 The address is `/opds` on the portal, for example `https://library.example.org/opds`.
